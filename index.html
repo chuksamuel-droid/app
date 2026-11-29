@@ -1,0 +1,1789 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ClearSpeak Studio — Misarticulation & Pronunciation Trainer</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & Plus Jakarta Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Tone.js for friendly synthesized chimes -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                        display: ['"Plus Jakarta Sans"', 'Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#eef2ff',
+                            100: '#e0e7ff',
+                            200: '#c7d2fe',
+                            500: '#6366f1',
+                            600: '#4f46e5',
+                            700: '#4338ca',
+                        }
+                    }
+                }
+            }
+        };
+    </script>
+
+    <style>
+        @keyframes cardPop {
+            0% { transform: scale(0.95); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        @keyframes cardDisappear {
+            0% { transform: scale(1); opacity: 1; }
+            30% { transform: scale(1.04); opacity: 1; background-color: #ecfdf5; border-color: #10b981; }
+            100% { transform: scale(0.6) translateY(-16px); opacity: 0; }
+        }
+        @keyframes gentleShake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-6px); }
+            40%, 80% { transform: translateX(6px); }
+        }
+        .animate-card-pop { animation: cardPop 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+        .animate-disappear { animation: cardDisappear 0.55s cubic-bezier(0.34, 1.56, 0.64, 1) forwards; pointer-events: none; }
+        .animate-shake { animation: gentleShake 0.42s ease-in-out; }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-900 min-h-screen flex flex-col selection:bg-brand-100 selection:text-brand-700">
+
+    <!-- Top Navigation Header -->
+    <header class="bg-white/95 backdrop-blur-md border-b border-slate-200/80 sticky top-0 z-30">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+            <!-- Brand Title -->
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-brand-500 to-brand-700 text-white flex items-center justify-center shadow-sm shrink-0">
+                    <i data-lucide="mic" class="w-5 h-5"></i>
+                </div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <h1 class="font-display font-bold text-base sm:text-lg text-slate-900 leading-tight">ClearSpeak Studio</h1>
+                        <span class="hidden sm:inline-flex items-center gap-1 text-[11px] font-bold px-2 py-0.5 rounded-lg bg-brand-50 text-brand-700 border border-brand-200/70">
+                            <i data-lucide="sparkles" class="w-3 h-3"></i>
+                            AI Voice + Browser Speech
+                        </span>
+                    </div>
+                    <p id="app-subtitle" class="text-xs text-slate-500 hidden md:block">Say each word out loud — clear pronunciation makes the card disappear</p>
+                </div>
+            </div>
+
+            <!-- Controls Bar -->
+            <div class="flex flex-wrap items-center gap-2 sm:gap-2.5">
+                <!-- Language Switcher -->
+                <div class="relative flex items-center bg-slate-100 rounded-xl border border-slate-200/80 px-2.5 py-1.5">
+                    <i data-lucide="globe" class="w-3.5 h-3.5 text-brand-600 mr-1.5 shrink-0"></i>
+                    <select id="language-select" onchange="switchLanguage(this.value)" aria-label="Select Practice Language" class="bg-transparent text-xs sm:text-sm font-bold text-slate-800 outline-none cursor-pointer pr-1">
+                        <option value="en" selected>English (EN)</option>
+                        <option value="yue">廣東話 (YUE)</option>
+                        <option value="zh">普通话 (ZH)</option>
+                        <option value="ja">日本語 (JA)</option>
+                        <option value="ru">Русский (RU)</option>
+                    </select>
+                </div>
+
+                <!-- Streak Counter -->
+                <div class="flex items-center gap-1 bg-amber-50 text-amber-700 border border-amber-200/80 px-2.5 py-1.5 rounded-full text-xs sm:text-sm font-bold" title="Consecutive Streak">
+                    <span>🔥</span>
+                    <span id="streak-count">0</span>
+                </div>
+
+                <!-- Remaining / Mastered Pill -->
+                <div class="flex items-center gap-2 bg-slate-100 px-3 py-1.5 rounded-full border border-slate-200/70">
+                    <div class="flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-slate-700">
+                        <span class="w-2 h-2 rounded-full bg-brand-500"></span>
+                        <span id="remaining-count">6</span>
+                        <span id="lbl-remaining" class="text-slate-500 font-normal hidden lg:inline">left</span>
+                    </div>
+                    <span class="text-slate-300">|</span>
+                    <button onclick="toggleMasteredDrawer()" class="flex items-center gap-1 text-xs sm:text-sm font-semibold text-emerald-700 hover:text-emerald-800 transition cursor-pointer" title="View Mastered Words">
+                        <i data-lucide="check-circle-2" class="w-3.5 h-3.5 text-emerald-500"></i>
+                        <span id="mastered-count">0</span>
+                        <span id="lbl-mastered" class="hidden md:inline">mastered</span>
+                    </button>
+                </div>
+
+                <!-- SLP / Manual Scoring Toggle -->
+                <button id="teacher-mode-btn" onclick="toggleTeacherMode()" class="flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-medium border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 transition cursor-pointer" title="Manual Clinician / Teacher Scoring">
+                    <i data-lucide="clipboard-check" class="w-4 h-4 text-slate-500"></i>
+                    <span id="lbl-slp-btn" class="hidden xl:inline">SLP Manual Mode</span>
+                </button>
+
+                <!-- Reset Button -->
+                <button onclick="resetCurrentDeck()" class="flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-medium bg-slate-100 hover:bg-slate-200/80 text-slate-700 transition cursor-pointer" title="Reset Current Deck">
+                    <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+                    <span id="lbl-reset-btn" class="hidden sm:inline">Reset</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Progress Bar -->
+        <div class="w-full bg-slate-100 h-1.5 overflow-hidden">
+            <div id="progress-bar" class="bg-gradient-to-r from-brand-500 to-emerald-500 h-full transition-all duration-500 ease-out" style="width: 0%"></div>
+        </div>
+    </header>
+
+    <!-- Main Workspace -->
+    <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 flex flex-col gap-5">
+
+        <!-- Sound Category Tabs & Options -->
+        <section class="flex flex-col xl:flex-row xl:items-center justify-between gap-4 bg-white p-4 rounded-2xl border border-slate-200/80 shadow-xs">
+            <div class="flex flex-wrap items-center gap-1.5" id="category-tabs" role="tablist" aria-label="Target Sound Categories"></div>
+
+            <div class="flex flex-wrap items-center justify-between sm:justify-end gap-2.5 pt-2 xl:pt-0 border-t xl:border-t-0 border-slate-100">
+                <label class="inline-flex items-center gap-2 text-xs sm:text-sm font-medium text-slate-600 cursor-pointer select-none px-2.5 py-1.5 rounded-xl hover:bg-slate-50">
+                    <input type="checkbox" id="toggle-ipa" checked onchange="renderBoard()" class="rounded text-brand-600 focus:ring-brand-500 w-4 h-4 cursor-pointer">
+                    <span id="lbl-hints-toggle">IPA & Articulation Tips</span>
+                </label>
+
+                <button onclick="openCustomModal()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-brand-50 text-brand-700 hover:bg-brand-100 border border-brand-200/70 transition cursor-pointer">
+                    <i data-lucide="plus-circle" class="w-4 h-4"></i>
+                    <span id="lbl-add-word-btn">+ Add Word</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- Articulation Cue Banner -->
+        <div id="category-tip-banner" class="bg-gradient-to-r from-brand-50 to-indigo-50/70 border border-brand-100 rounded-2xl px-4 py-3 flex items-start sm:items-center justify-between gap-3">
+            <div class="flex items-start sm:items-center gap-3">
+                <div class="w-8 h-8 rounded-xl bg-white text-brand-600 flex items-center justify-center shadow-2xs shrink-0 mt-0.5 sm:mt-0">
+                    <i data-lucide="lightbulb" class="w-4 h-4"></i>
+                </div>
+                <div>
+                    <span class="text-xs font-bold uppercase tracking-wider text-brand-700 block sm:inline sm:mr-2" id="tip-sound-label">Articulation Cue</span>
+                    <span class="text-sm text-slate-700" id="tip-sound-text"></span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Practice Word Cards Grid -->
+        <section aria-label="Practice Word Board" class="flex-1">
+            <div id="word-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5"></div>
+
+            <!-- Board Cleared Celebration -->
+            <div id="board-complete-state" class="hidden bg-white border-2 border-emerald-200 rounded-3xl p-8 sm:p-12 text-center max-w-xl mx-auto my-6 shadow-sm">
+                <div class="w-20 h-20 rounded-3xl bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto mb-5 text-4xl shadow-inner">
+                    🏆
+                </div>
+                <h2 id="lbl-complete-title" class="font-display font-extrabold text-2xl sm:text-3xl text-slate-900 mb-2">Awesome! Board Cleared!</h2>
+                <p class="text-slate-600 text-sm sm:text-base mb-6">
+                    <span id="lbl-complete-desc">You clearly pronounced every target word in</span> <span id="completed-category-name" class="font-semibold text-slate-800">this deck</span>!
+                </p>
+                <div class="flex flex-wrap items-center justify-center gap-3">
+                    <button onclick="resetCurrentDeck()" class="px-5 py-2.5 rounded-xl font-semibold text-sm bg-slate-100 hover:bg-slate-200 text-slate-800 transition cursor-pointer inline-flex items-center gap-2">
+                        <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+                        <span id="lbl-repeat-btn">Practice Again</span>
+                    </button>
+                    <button onclick="nextCategory()" class="px-5 py-2.5 rounded-xl font-semibold text-sm bg-brand-600 hover:bg-brand-700 text-white shadow-sm transition cursor-pointer inline-flex items-center gap-2">
+                        <span id="lbl-next-group-btn">Next Sound Deck</span>
+                        <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                    </button>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Mastered Words Slide-Over Drawer -->
+    <div id="mastered-drawer-backdrop" onclick="toggleMasteredDrawer()" class="fixed inset-0 bg-slate-900/30 backdrop-blur-xs z-40 hidden transition-opacity"></div>
+    <aside id="mastered-drawer" class="fixed top-0 right-0 h-full w-full max-w-md bg-white shadow-2xl z-50 transform translate-x-full transition-transform duration-300 ease-out flex flex-col border-l border-slate-200">
+        <div class="p-5 border-b border-slate-100 flex items-center justify-between">
+            <div class="flex items-center gap-2.5">
+                <div class="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-600 flex items-center justify-center">
+                    <i data-lucide="award" class="w-5 h-5"></i>
+                </div>
+                <div>
+                    <h2 id="lbl-drawer-title" class="font-display font-bold text-lg text-slate-900">Mastered Words</h2>
+                    <p id="lbl-drawer-sub" class="text-xs text-slate-500">Words clearly pronounced and cleared from the board</p>
+                </div>
+            </div>
+            <button onclick="toggleMasteredDrawer()" class="p-2 rounded-xl text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition cursor-pointer" aria-label="Close">
+                <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+        </div>
+
+        <div id="mastered-list" class="flex-1 overflow-y-auto p-5 space-y-2.5"></div>
+
+        <div class="p-4 border-t border-slate-100 bg-slate-50 flex items-center justify-between">
+            <span id="lbl-drawer-hint" class="text-xs text-slate-500">Click Restore to return any word to the board</span>
+            <button id="lbl-restore-all" onclick="resetCurrentDeck(); toggleMasteredDrawer();" class="text-xs font-semibold text-brand-600 hover:text-brand-700 cursor-pointer">Restore All</button>
+        </div>
+    </aside>
+
+    <!-- Add Custom Word Modal -->
+    <div id="custom-word-modal" onclick="closeCustomModal()" class="fixed inset-0 bg-slate-900/40 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-xl border border-slate-100 animate-card-pop" onclick="event.stopPropagation()">
+            <div class="flex items-center justify-between mb-4">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-xl bg-brand-100 text-brand-600 flex items-center justify-center">
+                        <i data-lucide="plus" class="w-5 h-5"></i>
+                    </div>
+                    <h3 id="lbl-modal-title" class="font-display font-bold text-lg text-slate-900">Add Custom Practice Word</h3>
+                </div>
+                <button onclick="closeCustomModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100 cursor-pointer">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <form id="custom-word-form" onsubmit="handleAddCustomWord(event)" class="space-y-4">
+                <div class="grid grid-cols-3 gap-3">
+                    <div class="col-span-2">
+                        <label id="lbl-modal-word" for="custom-word-input" class="block text-xs font-semibold text-slate-600 mb-1.5">Target Word *</label>
+                        <input type="text" id="custom-word-input" required maxlength="24" placeholder="crocodile" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-brand-500 focus:ring-2 focus:ring-brand-200 outline-none text-slate-900 font-bold text-base">
+                    </div>
+                    <div class="col-span-1">
+                        <label id="lbl-modal-emoji" for="custom-emoji-input" class="block text-xs font-semibold text-slate-600 mb-1.5">Icon</label>
+                        <input type="text" id="custom-emoji-input" maxlength="4" placeholder="🐊" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-brand-500 focus:ring-2 focus:ring-brand-200 outline-none text-center text-lg">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label id="lbl-modal-reading" for="custom-ipa-input" class="block text-xs font-semibold text-slate-600 mb-1.5">IPA / Phonetic Hint</label>
+                        <input type="text" id="custom-ipa-input" maxlength="32" placeholder="/ˈkrɒk.ə.daɪl/" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-brand-500 focus:ring-2 focus:ring-brand-200 outline-none text-slate-700 text-sm">
+                    </div>
+                    <div>
+                        <label id="lbl-modal-en" for="custom-en-input" class="block text-xs font-semibold text-slate-600 mb-1.5">Category / Note</label>
+                        <input type="text" id="custom-en-input" maxlength="32" placeholder="/kr/ cluster" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-brand-500 focus:ring-2 focus:ring-brand-200 outline-none text-slate-700 text-sm">
+                    </div>
+                </div>
+
+                <div>
+                    <label id="lbl-modal-tip" for="custom-tip-input" class="block text-xs font-semibold text-slate-600 mb-1.5">Articulation Tip</label>
+                    <input type="text" id="custom-tip-input" maxlength="100" placeholder="Blend /k/ and /r/ smoothly without adding an extra vowel" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-brand-500 focus:ring-2 focus:ring-brand-200 outline-none text-slate-700 text-sm">
+                </div>
+
+                <div class="pt-2 flex items-center justify-end gap-2.5">
+                    <button id="lbl-modal-cancel" type="button" onclick="closeCustomModal()" class="px-4 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100 transition cursor-pointer">Cancel</button>
+                    <button id="lbl-modal-submit" type="submit" class="px-5 py-2.5 rounded-xl text-sm font-semibold bg-brand-600 hover:bg-brand-700 text-white shadow-sm transition cursor-pointer">Add to Board</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 pointer-events-none flex flex-col items-center gap-2"></div>
+
+    <script>
+        // ==========================================
+        // 1. MULTI-LANGUAGE CURRICULUM & UI LOCALES
+        // ==========================================
+        const LANGUAGES = {
+            en: {
+                name: 'English',
+                geminiLangName: 'English',
+                bcp47: 'en-US',
+                voiceName: 'Zephyr',
+                ui: {
+                    subtitle: 'Say each word out loud — clear pronunciation makes the card disappear',
+                    remaining: 'left',
+                    mastered: 'mastered',
+                    slpBtn: 'SLP Manual Mode',
+                    resetBtn: 'Reset',
+                    hintsToggle: 'IPA & Articulation Tips',
+                    addWordBtn: '+ Add Word',
+                    articulationBadge: 'Articulation Cue',
+                    tipPrefix: 'Tip: ',
+                    defaultPrompt: 'Tap Listen to hear the model, then tap Speak and say the word.',
+                    listenBtn: 'Listen',
+                    slowBtn: 'Slow',
+                    speakBtn: 'Speak',
+                    recordingBtn: 'Listening...',
+                    analyzingBtn: 'Checking...',
+                    heardPrefix: 'Heard: ',
+                    retryBadge: 'Keep & Try Again',
+                    matchBadge: 'Clear! +1',
+                    slpLabel: 'SLP Score:',
+                    slpRetry: 'Keep ✗',
+                    slpPass: 'Clear ✓',
+                    completeTitle: 'Awesome! Board Cleared!',
+                    completeDesc: 'You clearly pronounced every target word in',
+                    repeatBtn: 'Practice Again',
+                    nextGroupBtn: 'Next Sound Deck',
+                    drawerTitle: 'Mastered Words',
+                    drawerSub: 'Words clearly pronounced and cleared from the board',
+                    drawerHint: 'Click Restore to return any word to the board',
+                    restoreAll: 'Restore All',
+                    restoreBtn: 'Restore',
+                    masteredTag: 'Pronounced Clearly ✓',
+                    emptyMasteredTitle: 'No mastered words yet',
+                    emptyMasteredDesc: 'Pronounce a word clearly on the board to clear it here!',
+                    emptyCustomTitle: 'No custom words yet',
+                    emptyCustomDesc: 'Add custom English target words for personalized practice.',
+                    modalTitle: 'Add Custom Practice Word',
+                    modalWord: 'Target Word *',
+                    modalEmoji: 'Icon',
+                    modalReading: 'IPA / Phonetic Hint',
+                    modalEn: 'Category / Note',
+                    modalTip: 'Articulation Tip',
+                    modalCancel: 'Cancel',
+                    modalSubmit: 'Add to Board',
+                    defaultCustomTip: 'Listen carefully to the syllables, then repeat clearly.'
+                },
+                curriculum: [
+                    {
+                        id: 'en-r',
+                        label: '/r/ Sounds',
+                        tip: 'Pull the back of your tongue up toward the roof of your mouth without touching your teeth, and keep your lips slightly rounded.',
+                        words: [
+                            { id: 'en-r1', word: 'rabbit', reading: '/ˈræb.ɪt/', en: 'initial /r/', emoji: '🐰', tip: 'Start with your tongue bunched back — do not let your lips close like a /w/.', mastered: false, attempts: 0, lastHeard: null, feedbackNote: null, status: 'idle' },
+                            { id: 'en-r2', word: 'rocket', reading: '/ˈrɒk.ɪt/', en: 'initial /r/', emoji: '🚀', tip: 'Keep the sides of your tongue touching your upper back molars for a strong /r/.', mastered: false, attempts: 0, lastHeard: null, feedbackNote: null, status: 'idle' },
+                            { id: 'en-r3', word: 'rainbow', reading: '/ˈreɪn.boʊ/', en: 'initial /r/', emoji: '🌈', tip: 'Glide smoothly from the bunched /r/ into the long /eɪ/ vowel.', mastered: false, attempts: 0, lastHeard: null, feedbackNote: null, status: 'idle' },
+                            { id: 'en-r4', word: 'carrot', reading: '/ˈkær.ət/', en: 'medial /r/', emoji: '🥕', tip: 'Lift your tongue for the middle /r/ without pausing between syllables.', mastered: false, attempts: 0, lastHeard: null, feedbackNote: null, status: 'idle' },
+                            { id: 'en-r5', word: 'tiger', reading: '/ˈtaɪ.ɡər/', en: 'vocalic /ər/', emoji: '🐅', tip: 'Finish with a strong vocalic /ər/ — keep your tongue lifted at the end.', mastered: false, attempts: 0, lastHeard: null, feedbackNote: null, status: 'idle' },
+                            { id: 'en-r6', word: 'strawberry', reading: '/ˈstrɔː.ber.i/', en: '/str/ cluster', emoji: '🍓', tip: 'Blend /s-t-r/ smoothly at the beginning before opening into the vowel.', mastered: false, attempts: 0, lastHeard: null, feedbackNote: null, status: 'idle' }
+                        ]
+                    },
+                    {
+                        id: 'en-sz',
+                        label: '/s/ & /z/ Sounds',
+                        tip: 'Keep your tongue tip behind your front teeth (never sticking out between them) and send a thin stream of air down the center.',
+                        words: [
+                            { id: 'en-s1', word: 'sun', reading: '/sʌn/', en: 'initial /s/', emoji: '☀️', tip: 'Keep your teeth gently together and tongue tip behind them — no lisping.', mastered: false, attempts: 0, lastHeard: null, feedbackNote: null, status: 'idle' },
+                            { id: 'en-s2', word: 'snake', reading: '/sneɪk/', en: '/sn/ blend', emoji: '🐍', tip: 'Hold a crisp /s/ stream before lifting your tongue for /n/.', mastered: false, attempts: 0, lastHeard: null, feedbackNote: null, status: 'idle' },
+                            { id: 'en-s3', word: 'zebra', reading: '/ˈziː.brə/', en: 'voiced /z/', emoji: '🦓', tip: 'Turn your voice box on for a buzzing /z/ right at the start.', mastered: false, attempts: 0, lastHeard: null, feedbackNote: null, status: 'idle' },
+                            { id: 'en-s4', word: 'bicycle', reading: '/ˈbaɪ.sɪ.kəl/', en: 'medial /s/', emoji: '🚲', tip: 'Keep the middle /s/ crisp and clear between vowels.', mastered: false, attempts: 0, lastHeard: null, feedbackNote: null, status: 'idle' },
+                            { id: 'en-s5', word: 'castle', reading: '/ˈkæs.əl/', en: 'medial /s/', emoji: '🏰', tip: 'Notice the silent "t" — glide straight from /s/ into the dark /l/.', mastered: false, attempts: 0, lastHeard: null, feedbackNote: null, status: 'idle' },
+                            { id: 'en-s6', word: 'bus', reading: '/bʌs/', en: 'final /s/', emoji: '🚌', tip: 'Hold the final /s/ air stream for half a second so it does not drop off.', mastered: false, attempts: 0, lastHeard: null, feedbackNote: null, status: 'idle' }
+                        ]
+                    },
+                    {
+                        id: 'en-th',
+                        label: '/th/ & /l/ Sounds',
+                        tip: 'For /th/, gently place your tongue tip right between your front teeth and blow softly. For /l/, press your tongue tip against the ridge behind your top teeth.',
+                        words: [
+                            { id: 'en-t1', word: 'thumb', reading: '/θʌm/', en: 'voiceless /θ/', emoji: '👍', tip: 'Peek your tongue tip slightly between your teeth — avoid saying "fumb".', mastered: false, attempts: 0, lastHeard: null, feedbackNote: null, status: 'idle' },
+                            { id: 'en-t2', word: 'feather', reading: '/ˈfeð.ər/', en: 'voiced /ð/', emoji: '🪶', tip: 'Vibrate your vocal cords while your tongue tip touches between your teeth.', mastered: false, attempts: 0, lastHeard: null, feedbackNote: null, status: 'idle' },
+                            { id: 'en-t3', word: 'lion', reading: '/ˈlaɪ.ən/', en: 'initial /l/', emoji: '🦁', tip: 'Touch your tongue tip firmly behind your top front teeth before dropping down.', mastered: false, attempts: 0, lastHeard: null, feedbackNote: null, status: 'idle' },
+                            { id: 'en-t4', word: 'lemon', reading: '/ˈlem.ən/', en: 'initial /l/', emoji: '🍋', tip: 'Keep your lips relaxed in a slight smile rather than rounding them.', mastered: false, attempts: 0, lastHeard: null, feedbackNote: null, status: 'idle' },
+                            { id: 'en-t5', word: 'earth', reading: '/ɜːrθ/', en: 'final /θ/', emoji: '🌍', tip: 'Finish by sliding your tongue tip forward between your teeth for /θ/.', mastered: false, attempts: 0, lastHeard: null, feedbackNote: null, status: 'idle' },
+                            { id: 'en-t6', word: 'balloon', reading: '/bəˈluːn/', en: 'medial /l/', emoji: '🎈', tip: 'Tap your tongue tip cleanly on the roof of your mouth for /l/.', mastered: false, attempts: 0, lastHeard: null, feedbackNote: null, status: 'idle' }
+                        ]
+                    },
+                    {
+                        id: 'en-sh',
+                        label: '/sh/ & /ch/ Sounds',
+                        tip: 'Round your lips slightly forward and lift the sides of your tongue toward your upper molars while air flows over the center.',
+                        words: [
+                            { id: 'en-sh1', word: 'shell', reading: '/ʃel/', en: 'initial /ʃ/', emoji: '🐚', tip: 'Round your lips like you are saying "shhh" — keep tongue back from teeth.', mastered: false, attempts: 0, lastHeard: null, feedbackNote: null, status: 'idle' },
+                            { id: 'en-sh2', word: 'chair', reading: '/tʃer/', en: 'initial /tʃ/', emoji: '🪑', tip: 'Tap your tongue tip on the roof of your mouth and release with a crisp burst.', mastered: false, attempts: 0, lastHeard: null, feedbackNote: null, status: 'idle' },
+                            { id: 'en-sh3', word: 'fish', reading: '/fɪʃ/', en: 'final /ʃ/', emoji: '🐟', tip: 'Round your lips at the end for a smooth, quiet /ʃ/ stream.', mastered: false, attempts: 0, lastHeard: null, feedbackNote: null, status: 'idle' },
+                            { id: 'en-sh4', word: 'cheese', reading: '/tʃiːz/', en: 'initial /tʃ/', emoji: '🧀', tip: 'Start with a crisp /tʃ/ burst and finish with a buzzing /z/.', mastered: false, attempts: 0, lastHeard: null, feedbackNote: null, status: 'idle' },
+                            { id: 'en-sh5', word: 'mushroom', reading: '/ˈmʌʃ.ruːm/', en: 'medial /ʃr/', emoji: '🍄', tip: 'Glide smoothly from the rounded /ʃ/ right into /r/.', mastered: false, attempts: 0, lastHeard: null, feedbackNote: null, status: 'idle' },
+                            { id: 'en-sh6', word: 'watch', reading: '/wɒtʃ/', en: 'final /tʃ/', emoji: '⌚', tip: 'Stop the airflow briefly at the roof of your mouth before releasing /tʃ/.', mastered: false, attempts: 0, lastHeard: null, feedbackNote: null, status: 'idle' }
+                        ]
+                    },
+                    {
+                        id: 'custom',
+                        label: 'Custom Words',
+                        tip: 'Your personalized English target words added by a parent, teacher, or SLP.',
+                        words: []
+                    }
+                ]
+            },
+            yue: {
+                name: '廣東話',
+                geminiLangName: 'Hong Kong Cantonese (Jyutping)',
+                bcp47: 'zh-HK',
+                voiceName: 'Aoede',
+                ui: {
+                    subtitle: '大聲讀出詞語 — 發音清晰準確，詞卡就會自動消失',
+                    remaining: '待練習',
+                    mastered: '已掌握',
+                    slpBtn: '言語治療師手動評分',
+                    resetBtn: '重設',
+                    hintsToggle: '粵拼與發音提示',
+                    addWordBtn: '+ 新增詞卡',
+                    articulationBadge: '發音要領',
+                    tipPrefix: '貼士：',
+                    defaultPrompt: '先撳「聽示範」聽標準廣東話，再撳「跟讀檢測」大聲讀出。',
+                    listenBtn: '聽示範',
+                    slowBtn: '慢速',
+                    speakBtn: '跟讀檢測',
+                    recordingBtn: '聆聽中...',
+                    analyzingBtn: '辨識中...',
+                    heardPrefix: '聽到：',
+                    retryBadge: '保留再試',
+                    matchBadge: '好準確！ +1',
+                    slpLabel: '治療師手動評分：',
+                    slpRetry: '保留 ✗',
+                    slpPass: '消除 ✓',
+                    completeTitle: '好叻呀！全部過關！',
+                    completeDesc: '你已經清晰準確咁讀出呢一組所有詞語：',
+                    repeatBtn: '再練一次',
+                    nextGroupBtn: '下一組練習',
+                    drawerTitle: '已掌握詞庫 (Mastered)',
+                    drawerSub: '發音準確並由練習板消除嘅廣東話詞語',
+                    drawerHint: '撳「還原」可以將詞卡放返上練習板再練',
+                    restoreAll: '全部還原',
+                    restoreBtn: '還原',
+                    masteredTag: '發音清晰 ✓',
+                    emptyMasteredTitle: '暫時未有已掌握嘅詞語',
+                    emptyMasteredDesc: '喺練習板準確讀出詞語，詞卡就會自動收藏喺度！',
+                    emptyCustomTitle: '暫時未有自訂詞卡',
+                    emptyCustomDesc: '家長、老師或言語治療師可以新增專屬廣東話練習詞語。',
+                    modalTitle: '新增自訂廣東話詞卡',
+                    modalWord: '目標詞語 *',
+                    modalEmoji: '圖示',
+                    modalReading: '粵拼 (Jyutping)',
+                    modalEn: '英文意思 / 備註',
+                    modalTip: '發音貼士',
+                    modalCancel: '取消',
+                    modalSubmit: '加入練習板',
+                    defaultCustomTip: '先聽清楚示範讀音同聲調，再慢慢清晰讀出每個音節。'
+                },
+                curriculum: [
+                    {
+                        id: 'yue-velar',
+                        label: '舌根音 (g/k vs d/t)',
+                        tip: '發舌根音（g / k / gw / kw）時，舌尖要放低喺下齒背，舌根向後頂住軟顎爆發，避免前置成 d / t！',
+                        words: [
+                            { id: 'yue-v1', word: '哥哥', reading: 'go1 go1', en: 'older brother', emoji: '👦', tip: '舌尖放低，用舌根發「go1」，保持第一聲高平調，唔好讀成「do1 do1」。', mastered: false, attempts: 0, lastHeard: null, feedbackNote: null, status: 'idle' },
+                            { id: 'yue-v2', word: '蛋糕', reading: 'daan6 gou1', en: 'cake', emoji: '🎂', tip: '前字「蛋 (daan6)」舌尖頂上齒齦，後字「糕 (gou1)」轉用舌根發音。', mastered: false, attempts: 0, lastHeard: null, feedbackNote: null, status: 'idle' },
+                            { id: 'yue-v3', word: '曲奇', reading: 'kuk1 kei4', en: 'cookie', emoji: '🍪', tip: '兩個字都係送氣舌根音 (k)，舌根向後頂住軟顎再大力送氣。', mastered: false, attempts: 0, lastHeard: null, feedbackNote: null, status: 'idle' },
+                            { id: 'yue-v4', word: '烏龜', reading: 'wu1 gwai1', en: 'turtle', emoji: '🐢', tip: '「龜 (gwai1)」係圓唇舌根音，舌根頂軟顎同時雙唇稍微收圓。', mastered: false, attempts: 0, lastHeard: null, feedbackNote: null, status: 'idle' },
+                            { id: 'yue-v5', word: '蘋果', reading: 'ping4 gwo2', en: 'apple', emoji: '🍎', tip: '「果 (gwo2)」舌根要向後發力並圓唇，聲調由低向高上揚（第二聲）。', mastered: false, attempts: 0, lastHeard: null, feedbackNote: null, status: 'idle' },
+                            { id: 'yue-v6', word: '長裙', reading: 'coeng4 kwan4', en: 'long skirt', emoji: '👗', tip: '「裙 (kwan4)」係送氣圓唇舌根音，舌根向後並送出一口氣。', mastered: false, attempts: 0, lastHeard: null, feedbackNote: null, status: 'idle' }
+                        ]
+                    },
+                    {
+                        id: 'yue-asp-sib',
+                        label: '送氣音與擦音 (p/t/c/s)',
+                        tip: '送氣音（p / t / k / c）發音時要感覺有強氣流衝出；擦音（s）舌尖靠近上齒齦，氣流由中間細縫吹出。',
+                        words: [
+                            { id: 'yue-s1', word: '泡泡', reading: 'pou5 pou5', en: 'bubbles', emoji: '🫧', tip: '雙唇緊閉再張開送氣發「pou5」，可用紙巾放嘴前感受氣流吹動。', mastered: false, attempts: 0, lastHeard: null, feedbackNote: null, status: 'idle' },
+                            { id: 'yue-s2', word: '太陽', reading: 'taai3 joeng4', en: 'sun', emoji: '☀️', tip: '「太 (taai3)」舌尖頂上齒齦並明顯送氣，唔好讀成唔送氣嘅「daai3」。', mastered: false, attempts: 0, lastHeard: null, feedbackNote: null, status: 'idle' },
+                            { id: 'yue-s3', word: '西瓜', reading: 'sai1 gwaa1', en: 'watermelon', emoji: '🍉', tip: '「西 (sai1)」牙齒輕合、舌尖放齒背吹出細長氣流，切勿伸舌頭。', mastered: false, attempts: 0, lastHeard: null, feedbackNote: null, status: 'idle' },
+                            { id: 'yue-s4', word: '車車', reading: 'ce1 ce1', en: 'car', emoji: '🚗', tip: '「車 (ce1)」係送氣塞擦音，舌尖先頂住齒齦再放鬆送氣。', mastered: false, attempts: 0, lastHeard: null, feedbackNote: null, status: 'idle' },
+                            { id: 'yue-s5', word: '獅子', reading: 'si1 zi2', en: 'lion', emoji: '🦁', tip: '「獅 (si1)」係持續擦音，「子 (zi2)」係短促唔送氣塞擦音，分清楚兩種氣流。', mastered: false, attempts: 0, lastHeard: null, feedbackNote: null, status: 'idle' },
+                            { id: 'yue-s6', word: '星星', reading: 'sing1 sing1', en: 'star', emoji: '⭐', tip: '保持清晰嘅「s」擦音開頭，結尾「-ng」鼻韻母要收穩。', mastered: false, attempts: 0, lastHeard: null, feedbackNote: null, status: 'idle' }
+                        ]
+                    },
+                    {
+                        id: 'yue-lazy',
+                        label: '正音練習 (n/l 與 ng-)',
+                        tip: '改善香港常見懶音：鼻音（n）舌尖頂上齒齦並經鼻腔出氣；邊音（l）氣流由舌頭兩側流出；舌根鼻音（ng-）唔好省略！',
+                        words: [
+                            { id: 'yue-l1', word: '牛奶', reading: 'ngau4 naai5', en: 'milk', emoji: '🥛', tip: '「牛 (ngau4)」保留舌根鼻音 ng-，「奶 (naai5)」用鼻音 n-，唔好讀成「au4 laai5」。', mastered: false, attempts: 0, lastHeard: null, feedbackNote: null, status: 'idle' },
+                            { id: 'yue-l2', word: '藍色', reading: 'laam4 sik1', en: 'blue', emoji: '🔵', tip: '「藍 (laam4)」係邊音 l-，舌尖輕彈上齒齦、氣流走舌邊，雙唇收合收尾。', mastered: false, attempts: 0, lastHeard: null, feedbackNote: null, status: 'idle' },
+                            { id: 'yue-l3', word: '檸檬', reading: 'ning4 mung1', en: 'lemon', emoji: '🍋', tip: '「檸 (ning4)」開頭係純鼻音 n-，感受鼻樑微微震動，避免讀成「ling4」。', mastered: false, attempts: 0, lastHeard: null, feedbackNote: null, status: 'idle' },
+                            { id: 'yue-l4', word: '鱷魚', reading: 'ngok6 jyu4', en: 'crocodile', emoji: '🐊', tip: '「鱷 (ngok6)」舌根先頂住軟顎發出 ng- 鼻音，再張口讀「ok6」。', mastered: false, attempts: 0, lastHeard: null, feedbackNote: null, status: 'idle' },
+                            { id: 'yue-l5', word: '辣椒', reading: 'laat6 ziu1', en: 'chili pepper', emoji: '🌶️', tip: '「辣 (laat6)」邊音 l- 開頭，結尾入聲「-t」舌尖要頂實上齒齦煞停。', mastered: false, attempts: 0, lastHeard: null, feedbackNote: null, status: 'idle' },
+                            { id: 'yue-l6', word: '我愛你', reading: 'ngo5 oi3 nei5', en: 'I love you', emoji: '❤️', tip: '「我 (ngo5)」要讀出 ng- 聲母，「你 (nei5)」要讀出 n- 鼻音，字正腔圓！', mastered: false, attempts: 0, lastHeard: null, feedbackNote: null, status: 'idle' }
+                        ]
+                    },
+                    {
+                        id: 'custom',
+                        label: '自訂詞卡',
+                        tip: '由家長、老師或言語治療師自訂嘅香港廣東話練習詞表。',
+                        words: []
+                    }
+                ]
+            },
+            zh: {
+                name: '普通话',
+                geminiLangName: 'Mandarin Chinese',
+                bcp47: 'zh-CN',
+                voiceName: 'Puck',
+                ui: {
+                    subtitle: '大声朗读单词 — 发音标准后卡片会自动消除',
+                    remaining: '待练习',
+                    mastered: '已掌握',
+                    slpBtn: '老师手动评分',
+                    resetBtn: '重置',
+                    hintsToggle: '拼音与发音提示',
+                    addWordBtn: '+ 添加词卡',
+                    articulationBadge: '发音要领',
+                    tipPrefix: '提示：',
+                    defaultPrompt: '先点击“听标准音”，再点击“跟读检测”大声朗读。',
+                    listenBtn: '听标准音',
+                    slowBtn: '慢速',
+                    speakBtn: '跟读检测',
+                    recordingBtn: '聆听中...',
+                    analyzingBtn: '识别中...',
+                    heardPrefix: '识别为：',
+                    retryBadge: '保留并再试',
+                    matchBadge: '发音标准！ +1',
+                    slpLabel: '老师手动判定：',
+                    slpRetry: '保留 ✗',
+                    slpPass: '消除 ✓',
+                    completeTitle: '太棒了！全部通关！',
+                    completeDesc: '你已经标准读出了本组所有词语：',
+                    repeatBtn: '再练一遍',
+                    nextGroupBtn: '下一组练习',
+                    drawerTitle: '已掌握词库 (Mastered)',
+                    drawerSub: '发音达标并从练习板消除的词语',
+                    drawerHint: '点击“恢复”可重新放回练习板',
+                    restoreAll: '全部恢复',
+                    restoreBtn: '恢复',
+                    masteredTag: '发音达标 ✓',
+                    emptyMasteredTitle: '还没有已掌握的词语',
+                    emptyMasteredDesc: '标准读出练习板上的词语后会自动收录到这里！',
+                    emptyCustomTitle: '暂无自定义词卡',
+                    emptyCustomDesc: '添加需要针对性纠正发音的汉字词语。',
+                    modalTitle: '添加自定义练习词',
+                    modalWord: '汉字词语 *',
+                    modalEmoji: '图标',
+                    modalReading: '拼音声调',
+                    modalEn: '英文释义',
+                    modalTip: '发音要领提示',
+                    modalCancel: '取消',
+                    modalSubmit: '添加到练习板',
+                    defaultCustomTip: '先听标准示范音，注意声调与舌位变化。'
+                },
+                curriculum: [
+                    {
+                        id: 'zh-retroflex',
+                        label: '平翘舌音 (z/zh, s/sh)',
+                        tip: '平舌音 (z/c/s) 舌尖平伸抵住上齿背；翘舌音 (zh/ch/sh/r) 舌尖上翘靠近硬腭前部。',
+                        words: [
+                            { id: 'zh-r1', word: '狮子', reading: 'shī zi', en: 'lion', emoji: '🦁', tip: '“狮 (shī)”舌尖上翘发翘舌音，声调保持高平第一声。', mastered: false, attempts: 0, lastHeard: null, feedbackNote: null, status: 'idle' },
+                            { id: 'zh-r2', word: '蜘蛛', reading: 'zhī zhū', en: 'spider', emoji: '🕷️', tip: '两个字都是翘舌音 (zh)，舌尖上翘不卷曲。', mastered: false, attempts: 0, lastHeard: null, feedbackNote: null, status: 'idle' },
+                            { id: 'zh-r3', word: '草莓', reading: 'cǎo méi', en: 'strawberry', emoji: '🍓', tip: '“草 (cǎo)”是平舌送气音，舌尖平伸抵住齿背并送气。', mastered: false, attempts: 0, lastHeard: null, feedbackNote: null, status: 'idle' },
+                            { id: 'zh-r4', word: '兔子', reading: 'tù zi', en: 'rabbit', emoji: '🐰', tip: '“子 (zi)”读轻声平舌，舌尖轻触齿背。', mastered: false, attempts: 0, lastHeard: null, feedbackNote: null, status: 'idle' },
+                            { id: 'zh-r5', word: '尺子', reading: 'chǐ zi', en: 'ruler', emoji: '📏', tip: '先翘舌送气读“尺 (chǐ)”，再平舌轻声读“子 (zi)”。', mastered: false, attempts: 0, lastHeard: null, feedbackNote: null, status: 'idle' },
+                            { id: 'zh-r6', word: '十四', reading: 'shí sì', en: 'fourteen', emoji: '🔢', tip: '“十 (shí)”翘舌第二声，“四 (sì)”平舌第四声，切勿混淆。', mastered: false, attempts: 0, lastHeard: null, feedbackNote: null, status: 'idle' }
+                        ]
+                    },
+                    {
+                        id: 'zh-nl',
+                        label: '鼻边音 (n vs l)',
+                        tip: '鼻音 (n) 舌尖抵住上齿龈，气流从鼻腔透出；边音 (l) 气流从舌头两边流出。',
+                        words: [
+                            { id: 'zh-nl1', word: '牛奶', reading: 'niú nǎi', en: 'milk', emoji: '🥛', tip: '两个鼻音 (n)，发音时感受鼻腔轻微振动。', mastered: false, attempts: 0, lastHeard: null, feedbackNote: null, status: 'idle' },
+                            { id: 'zh-nl2', word: '蓝天', reading: 'lán tiān', en: 'blue sky', emoji: '🌤️', tip: '“蓝 (lán)”是边音 (l)，气流从舌头两侧出来，不带鼻音。', mastered: false, attempts: 0, lastHeard: null, feedbackNote: null, status: 'idle' },
+                            { id: 'zh-nl3', word: '南瓜', reading: 'nán guā', en: 'pumpkin', emoji: '🎃', tip: '“南 (nán)”声母与韵尾均为鼻音，舌尖抵住上齿龈。', mastered: false, attempts: 0, lastHeard: null, feedbackNote: null, status: 'idle' },
+                            { id: 'zh-nl4', word: '辣椒', reading: 'là jiāo', en: 'chili pepper', emoji: '🌶️', tip: '“辣 (là)”为边音 (l)，舌尖轻弹上齿龈，干脆利落。', mastered: false, attempts: 0, lastHeard: null, feedbackNote: null, status: 'idle' },
+                            { id: 'zh-nl5', word: '可乐', reading: 'kě lè', en: 'cola', emoji: '🥤', tip: '“乐 (lè)”发音时不要带出鼻音，气流走舌边。', mastered: false, attempts: 0, lastHeard: null, feedbackNote: null, status: 'idle' },
+                            { id: 'zh-nl6', word: '奶奶', reading: 'nǎi nai', en: 'grandma', emoji: '👵', tip: '纯正鼻音 (n)，舌尖紧贴上齿龈让声音从鼻腔共鸣。', mastered: false, attempts: 0, lastHeard: null, feedbackNote: null, status: 'idle' }
+                        ]
+                    },
+                    {
+                        id: 'custom',
+                        label: '自定义词卡',
+                        tip: '由老师、家长或学生自主添加的普通话正音词卡。',
+                        words: []
+                    }
+                ]
+            },
+            ja: {
+                name: '日本語',
+                geminiLangName: 'Japanese',
+                bcp47: 'ja-JP',
+                voiceName: 'Aoede',
+                ui: {
+                    subtitle: '声に出して発音しよう — 正しく発音できるとカードが消えます',
+                    remaining: '残り',
+                    mastered: 'クリア',
+                    slpBtn: '先生手動判定',
+                    resetBtn: 'リセット',
+                    hintsToggle: 'ローマ字・発音ヒント',
+                    addWordBtn: '+ 単語を追加',
+                    articulationBadge: '発音のコツ',
+                    tipPrefix: 'ヒント: ',
+                    defaultPrompt: 'お手本を聞いてから「発音する」を押して声に出しましょう。',
+                    listenBtn: 'お手本',
+                    slowBtn: 'ゆっくり',
+                    speakBtn: '発音する',
+                    recordingBtn: '認識中...',
+                    analyzingBtn: '判定中...',
+                    heardPrefix: '認識結果: ',
+                    retryBadge: '残す・もう一度',
+                    matchBadge: '正解！ +1',
+                    slpLabel: '先生手動判定:',
+                    slpRetry: '残す ✗',
+                    slpPass: '消す ✓',
+                    completeTitle: '素晴らしい！すべてクリア！',
+                    completeDesc: 'このグループのすべての単語を正しく発音できました：',
+                    repeatBtn: 'もう一度練習',
+                    nextGroupBtn: '次のグループ',
+                    drawerTitle: 'クリアした単語 (Mastered)',
+                    drawerSub: '正しく発音してボードから消えた単語',
+                    drawerHint: '「戻す」を押すとボードに戻して再練習できます',
+                    restoreAll: 'すべて戻す',
+                    restoreBtn: '戻す',
+                    masteredTag: 'クリア済み ✓',
+                    emptyMasteredTitle: 'クリアした単語はまだありません',
+                    emptyMasteredDesc: '正しく発音できるとここに記録されます！',
+                    emptyCustomTitle: 'カスタム単語はまだありません',
+                    emptyCustomDesc: '練習したい日本語の単語を追加しましょう。',
+                    modalTitle: 'カスタム単語を追加',
+                    modalWord: '練習する単語 *',
+                    modalEmoji: 'アイコン',
+                    modalReading: 'ローマ字・読み方',
+                    modalEn: '英語の意味',
+                    modalTip: '発音のヒント',
+                    modalCancel: 'キャンセル',
+                    modalSubmit: 'ボードに追加',
+                    defaultCustomTip: 'お手本をよく聞いて、一音ずつはっきり発音しましょう。'
+                },
+                curriculum: [
+                    {
+                        id: 'ja-r',
+                        label: 'ら行 (R-sounds)',
+                        tip: '舌先を上の歯ぐきの後ろに軽く弾いて発音します（英語のRのように舌を巻かない）。',
+                        words: [
+                            { id: 'ja-r1', word: 'りんご', reading: 'ringo', en: 'apple', emoji: '🍎', tip: '最初の「り」で舌先を上の歯ぐきに軽く弾き、最後は鼻音の「んご」。', mastered: false, attempts: 0, lastHeard: null, feedbackNote: null, status: 'idle' },
+                            { id: 'ja-r2', word: 'らいおん', reading: 'raion', en: 'lion', emoji: '🦁', tip: '「ら」で舌先を軽く弾き、母音「い・お・ん」を4拍ではっきり発音。', mastered: false, attempts: 0, lastHeard: null, feedbackNote: null, status: 'idle' },
+                            { id: 'ja-r3', word: 'くるま', reading: 'kuruma', en: 'car', emoji: '🚗', tip: '真ん中の「る」で舌先を上あごに軽く当てて弾きます。', mastered: false, attempts: 0, lastHeard: null, feedbackNote: null, status: 'idle' },
+                            { id: 'ja-r4', word: 'れもん', reading: 'remon', en: 'lemon', emoji: '🍋', tip: '「れ」の舌先を軽く弾き、「も・ん」まで同じリズムで。', mastered: false, attempts: 0, lastHeard: null, feedbackNote: null, status: 'idle' },
+                            { id: 'ja-r5', word: 'ろぼっと', reading: 'robotto', en: 'robot', emoji: '🤖', tip: '「ろ」の弾き音と、小さな「っ」（1拍ためる）を意識しましょう。', mastered: false, attempts: 0, lastHeard: null, feedbackNote: null, status: 'idle' },
+                            { id: 'ja-r6', word: 'らくだ', reading: 'rakuda', en: 'camel', emoji: '🐪', tip: '「ら・く・だ」の3拍を明瞭に区切って発音します。', mastered: false, attempts: 0, lastHeard: null, feedbackNote: null, status: 'idle' }
+                        ]
+                    },
+                    {
+                        id: 'ja-sz',
+                        label: 'さ行・ざ行 (S/Z/Sh)',
+                        tip: '舌先を歯ぐきに近づけ、細い隙間から息を出します。「し」と「す」の母音の違いに注意。',
+                        words: [
+                            { id: 'ja-s1', word: 'さかな', reading: 'sakana', en: 'fish', emoji: '🐟', tip: '最初の「さ」で歯の隙間から息を出し、はっきり発音します。', mastered: false, attempts: 0, lastHeard: null, feedbackNote: null, status: 'idle' },
+                            { id: 'ja-s2', word: 'すいか', reading: 'suika', en: 'watermelon', emoji: '🍉', tip: '「す」は唇を丸めず横に引いて発音します。', mastered: false, attempts: 0, lastHeard: null, feedbackNote: null, status: 'idle' },
+                            { id: 'ja-s3', word: 'しまうま', reading: 'shimauma', en: 'zebra', emoji: '🦓', tip: '「し」は舌の中央を少し上げて柔らかく発音します。', mastered: false, attempts: 0, lastHeard: null, feedbackNote: null, status: 'idle' },
+                            { id: 'ja-s4', word: 'ぞう', reading: 'zō', en: 'elephant', emoji: '🐘', tip: '有声音の「ぞ」をしっかり響かせ、長音「う」を2拍分伸ばします。', mastered: false, attempts: 0, lastHeard: null, feedbackNote: null, status: 'idle' },
+                            { id: 'ja-s5', word: 'すし', reading: 'sushi', en: 'sushi', emoji: '🍣', tip: '「す (su)」と「し (shi)」の2つの摩擦音をはっきり区別しましょう。', mastered: false, attempts: 0, lastHeard: null, feedbackNote: null, status: 'idle' },
+                            { id: 'ja-s6', word: 'しんかんせん', reading: 'shinkansen', en: 'bullet train', emoji: '🚅', tip: '「し・ん・か・ん・せ・ん」の6拍を一定のテンポで発音します。', mastered: false, attempts: 0, lastHeard: null, feedbackNote: null, status: 'idle' }
+                        ]
+                    },
+                    {
+                        id: 'custom',
+                        label: 'カスタム単語',
+                        tip: '先生や保護者が追加した日本語の練習リストです。',
+                        words: []
+                    }
+                ]
+            },
+            ru: {
+                name: 'Русский',
+                geminiLangName: 'Russian',
+                bcp47: 'ru-RU',
+                voiceName: 'Kore',
+                ui: {
+                    subtitle: 'Произнесите слово вслух — при правильном произношении карточка исчезнет',
+                    remaining: 'осталось',
+                    mastered: 'освоено',
+                    slpBtn: 'Оценка логопеда',
+                    resetBtn: 'Сброс',
+                    hintsToggle: 'Транскрипция и подсказки',
+                    addWordBtn: '+ Добавить слово',
+                    articulationBadge: 'Артикуляция',
+                    tipPrefix: 'Подсказка: ',
+                    defaultPrompt: 'Прослушайте образец, затем нажмите «Произнести» и скажите слово.',
+                    listenBtn: 'Слушать',
+                    slowBtn: 'Медленно',
+                    speakBtn: 'Произнести',
+                    recordingBtn: 'Слушаю...',
+                    analyzingBtn: 'Проверка...',
+                    heardPrefix: 'Услышано: ',
+                    retryBadge: 'Оставить и повторить',
+                    matchBadge: 'Верно! +1',
+                    slpLabel: 'Оценка логопеда:',
+                    slpRetry: 'Оставить ✗',
+                    slpPass: 'Убрать ✓',
+                    completeTitle: 'Отлично! Все слова пройдены!',
+                    completeDesc: 'Вы чисто произнесли все слова из группы',
+                    repeatBtn: 'Повторить снова',
+                    nextGroupBtn: 'Следующая группа',
+                    drawerTitle: 'Освоенные слова (Mastered)',
+                    drawerSub: 'Правильно произнесённые слова, исчезнувшие с доски',
+                    drawerHint: 'Нажмите «Вернуть», чтобы потренировать слово снова',
+                    restoreAll: 'Вернуть все',
+                    restoreBtn: 'Вернуть',
+                    masteredTag: 'Произнесено чисто ✓',
+                    emptyMasteredTitle: 'Освоенных слов пока нет',
+                    emptyMasteredDesc: 'Правильно произнесённые слова автоматически перенесутся сюда!',
+                    emptyCustomTitle: 'Своих слов пока нет',
+                    emptyCustomDesc: 'Добавьте собственные слова для индивидуальной отработки звуков.',
+                    modalTitle: 'Добавить своё слово',
+                    modalWord: 'Целевое слово *',
+                    modalEmoji: 'Иконка',
+                    modalReading: 'Транскрипция / ударение',
+                    modalEn: 'Перевод (English)',
+                    modalTip: 'Совет по артикуляции',
+                    modalCancel: 'Отмена',
+                    modalSubmit: 'Добавить на доску',
+                    defaultCustomTip: 'Прослушайте образец и произнесите слово чётко по слогам.'
+                },
+                curriculum: [
+                    {
+                        id: 'r-sounds',
+                        label: 'Звуки Р / Рь',
+                        tip: 'Широкий кончик языка поднят к верхним альвеолам и вибрирует под сильной струёй выдыхаемого воздуха.',
+                        words: [
+                            { id: 'ru-r1', word: 'рыба', reading: 'ры́ба · rýba', en: 'fish', emoji: '🐟', tip: 'Рот приоткрыт, кончик языка вибрирует за верхними зубами на звуке [р].', mastered: false, attempts: 0, lastHeard: null, feedbackNote: null, status: 'idle' },
+                            { id: 'ru-r2', word: 'ракета', reading: 'раке́та · rakéta', en: 'rocket', emoji: '🚀', tip: 'Энергичный начальный [р], затем плавный переход к ударному слогу «ке́».', mastered: false, attempts: 0, lastHeard: null, feedbackNote: null, status: 'idle' },
+                            { id: 'ru-r3', word: 'тигр', reading: 'тигр · tigr', en: 'tiger', emoji: '🐅', tip: 'Стечение согласных [гр] в конце слова — не теряйте вибрацию [р] в финале.', mastered: false, attempts: 0, lastHeard: null, feedbackNote: null, status: 'idle' },
+                            { id: 'ru-r4', word: 'корова', reading: 'коро́ва · koróva', en: 'cow', emoji: '🐄', tip: 'Ударный [ро́] в середине слова — удерживайте кончик языка наверху.', mastered: false, attempts: 0, lastHeard: null, feedbackNote: null, status: 'idle' },
+                            { id: 'ru-r5', word: 'черепаха', reading: 'черепа́ха · cherepákha', en: 'turtle', emoji: '🐢', tip: 'Мягкий [рь] в слоге «ре» — средняя часть спинки языка приподнята к нёбу.', mastered: false, attempts: 0, lastHeard: null, feedbackNote: null, status: 'idle' },
+                            { id: 'ru-r6', word: 'радуга', reading: 'ра́дуга · ráduga', en: 'rainbow', emoji: '🌈', tip: 'Чёткий ударный слог «ра́» в начале, затем мягкие гласные «ду-га».', mastered: false, attempts: 0, lastHeard: null, feedbackNote: null, status: 'idle' }
+                        ]
+                    },
+                    {
+                        id: 'l-sounds',
+                        label: 'Звуки Л / Ль',
+                        tip: 'Кончик языка упирается в верхние зубы или альвеолы, а воздух проходит по бокам языка (не заменяйте на [в] или [у]).',
+                        words: [
+                            { id: 'ru-l1', word: 'луна', reading: 'луна́ · luná', en: 'moon', emoji: '🌙', tip: 'Прижмите кончик языка к верхним зубам на [л], не округляя губы заранее.', mastered: false, attempts: 0, lastHeard: null, feedbackNote: null, status: 'idle' },
+                            { id: 'ru-l2', word: 'яблоко', reading: 'я́блоко · yábloko', en: 'apple', emoji: '🍎', tip: 'Сочетание [бл] в середине слова — чёткий упор языка за верхними зубами.', mastered: false, attempts: 0, lastHeard: null, feedbackNote: null, status: 'idle' },
+                            { id: 'ru-l3', word: 'лошадь', reading: 'ло́шадь · lóshad’', en: 'horse', emoji: '🐴', tip: 'Ударный слог «ло́» в начале, а в конце мягкий [дь].', mastered: false, attempts: 0, lastHeard: null, feedbackNote: null, status: 'idle' },
+                            { id: 'ru-l4', word: 'лимон', reading: 'лимо́н · limón', en: 'lemon', emoji: '🍋', tip: 'Мягкий звук [ль] — кончик языка у верхних зубов, спинка приподнята.', mastered: false, attempts: 0, lastHeard: null, feedbackNote: null, status: 'idle' },
+                            { id: 'ru-l5', word: 'белка', reading: 'бе́лка · bélka', en: 'squirrel', emoji: '🐿️', tip: 'Стык [лк] в середине — чётко артикулируйте твёрдый [л] перед [к].', mastered: false, attempts: 0, lastHeard: null, feedbackNote: null, status: 'idle' },
+                            { id: 'ru-l6', word: 'молоко', reading: 'молоко́ · molokó', en: 'milk', emoji: '🥛', tip: 'Твёрдый [л] между гласными — губы не вытягиваются трубочкой.', mastered: false, attempts: 0, lastHeard: null, feedbackNote: null, status: 'idle' }
+                        ]
+                    },
+                    {
+                        id: 'custom',
+                        label: 'Свои слова',
+                        tip: 'Индивидуальный список русских слов для отработки.',
+                        words: []
+                    }
+                ]
+            }
+        };
+
+        // ==========================================
+        // 2. APPLICATION STATE
+        // ==========================================
+        const apiKey = ""; // Provided automatically by runtime when available
+        let activeLangCode = 'en';
+        let activeCategoryId = LANGUAGES.en.curriculum[0].id;
+        let activeListeningWordId = null;
+        let browserRecognition = null;
+        let mediaRecorder = null;
+        let activeMicStream = null;
+        let recordedChunks = [];
+        let recordingTimeout = null;
+        let teacherMode = false;
+        let toneInitialized = false;
+        let streakCount = 0;
+        let currentAudioEl = null;
+        const ttsAudioCache = new Map();
+
+        window.addEventListener('DOMContentLoaded', () => {
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.getVoices();
+                window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
+            }
+            applyLocaleUI();
+            renderCategoryTabs();
+            renderBoard();
+            if (window.lucide) lucide.createIcons();
+        });
+
+        function getActiveLang() {
+            return LANGUAGES[activeLangCode] || LANGUAGES.en;
+        }
+
+        function getActiveCategory() {
+            const curriculum = getActiveLang().curriculum;
+            return curriculum.find(c => c.id === activeCategoryId) || curriculum[0];
+        }
+
+        function findWordById(wordId) {
+            for (const cat of getActiveLang().curriculum) {
+                const found = cat.words.find(w => w.id === wordId);
+                if (found) return found;
+            }
+            return null;
+        }
+
+        function switchLanguage(langCode) {
+            if (!LANGUAGES[langCode]) return;
+            stopActiveCapture();
+            activeLangCode = langCode;
+            activeCategoryId = LANGUAGES[langCode].curriculum[0].id;
+            applyLocaleUI();
+            renderCategoryTabs();
+            renderBoard();
+        }
+
+        function applyLocaleUI() {
+            const ui = getActiveLang().ui;
+            const setText = (id, val) => {
+                const el = document.getElementById(id);
+                if (el) el.textContent = val;
+            };
+            setText('app-subtitle', ui.subtitle);
+            setText('lbl-remaining', ui.remaining);
+            setText('lbl-mastered', ui.mastered);
+            setText('lbl-slp-btn', ui.slpBtn);
+            setText('lbl-reset-btn', ui.resetBtn);
+            setText('lbl-hints-toggle', ui.hintsToggle);
+            setText('lbl-add-word-btn', ui.addWordBtn);
+            setText('tip-sound-label', ui.articulationBadge);
+            setText('lbl-complete-title', ui.completeTitle);
+            setText('lbl-complete-desc', ui.completeDesc);
+            setText('lbl-repeat-btn', ui.repeatBtn);
+            setText('lbl-next-group-btn', ui.nextGroupBtn);
+            setText('lbl-drawer-title', ui.drawerTitle);
+            setText('lbl-drawer-sub', ui.drawerSub);
+            setText('lbl-drawer-hint', ui.drawerHint);
+            setText('lbl-restore-all', ui.restoreAll);
+            setText('lbl-modal-title', ui.modalTitle);
+            setText('lbl-modal-word', ui.modalWord);
+            setText('lbl-modal-emoji', ui.modalEmoji);
+            setText('lbl-modal-reading', ui.modalReading);
+            setText('lbl-modal-en', ui.modalEn);
+            setText('lbl-modal-tip', ui.modalTip);
+            setText('lbl-modal-cancel', ui.modalCancel);
+            setText('lbl-modal-submit', ui.modalSubmit);
+        }
+
+        // ==========================================
+        // 3. SOUND EFFECTS (TONE.JS) & ILLUSTRATIONS
+        // ==========================================
+        function getWordPictureHtml(w) {
+            const label = (w.en || w.word || '').toLowerCase();
+            const rawWord = (w.word || '').toLowerCase();
+            const key = `${rawWord} ${label}`;
+
+            let bgGradient = 'from-indigo-100 via-sky-50 to-emerald-50';
+            let ringColor = 'border-indigo-200/70';
+
+            if (/(sun|lion|lemon|cheese|banana|pumpkin|tiger|carrot|chili|star)/.test(key)) {
+                bgGradient = 'from-amber-100 via-yellow-50 to-orange-100';
+                ringColor = 'border-amber-200/80';
+            } else if (/(rocket|rainbow|sky|blue|fish|water|milk|moon|train|bubble)/.test(key)) {
+                bgGradient = 'from-sky-100 via-blue-50 to-indigo-100';
+                ringColor = 'border-sky-200/80';
+            } else if (/(strawberry|rabbit|apple|cola|balloon|robot|mushroom|cake|love)/.test(key)) {
+                bgGradient = 'from-rose-100 via-pink-50 to-amber-50';
+                ringColor = 'border-rose-200/80';
+            } else if (/(snake|turtle|watermelon|zebra|squirrel|horse|cow|camel|crocodile)/.test(key)) {
+                bgGradient = 'from-emerald-100 via-teal-50 to-lime-50';
+                ringColor = 'border-emerald-200/80';
+            }
+
+            const illustrations = {
+                rabbit: `<svg viewBox="0 0 120 120" class="w-24 h-24 drop-shadow-xs"><ellipse cx="44" cy="34" rx="10" ry="26" fill="#f8fafc" stroke="#cbd5e1" stroke-width="3"/><ellipse cx="44" cy="34" rx="5" ry="18" fill="#fbcfe8"/><ellipse cx="76" cy="34" rx="10" ry="26" fill="#f8fafc" stroke="#cbd5e1" stroke-width="3"/><ellipse cx="76" cy="34" rx="5" ry="18" fill="#fbcfe8"/><circle cx="60" cy="74" r="30" fill="#ffffff" stroke="#cbd5e1" stroke-width="3"/><circle cx="49" cy="68" r="4" fill="#1e293b"/><circle cx="71" cy="68" r="4" fill="#1e293b"/><circle cx="42" cy="78" r="5" fill="#f9a8d4" opacity="0.6"/><circle cx="78" cy="78" r="5" fill="#f9a8d4" opacity="0.6"/><polygon points="56,76 64,76 60,81" fill="#f43f5e"/><path d="M53 84 Q60 90 67 84" fill="none" stroke="#475569" stroke-width="2.5" stroke-linecap="round"/></svg>`,
+                rocket: `<svg viewBox="0 0 120 120" class="w-24 h-24 drop-shadow-xs"><path d="M60 16 C42 36 38 62 42 84 L78 84 C82 62 78 36 60 16 Z" fill="#f8fafc" stroke="#94a3b8" stroke-width="3"/><path d="M60 16 C51 27 46 38 44 46 L76 46 C74 38 69 27 60 16 Z" fill="#ef4444"/><polygon points="42,66 24,84 42,84" fill="#3b82f6"/><polygon points="78,66 96,84 78,84" fill="#3b82f6"/><circle cx="60" cy="60" r="10" fill="#bae6fd" stroke="#0284c7" stroke-width="3"/><path d="M48 86 L60 108 L72 86 Z" fill="#f59e0b"/><path d="M53 86 L60 100 L67 86 Z" fill="#fef08a"/></svg>`,
+                rainbow: `<svg viewBox="0 0 120 120" class="w-24 h-24 drop-shadow-xs"><path d="M16 86 A44 44 0 0 1 104 86" fill="none" stroke="#ef4444" stroke-width="7" stroke-linecap="round"/><path d="M23 86 A37 37 0 0 1 97 86" fill="none" stroke="#f59e0b" stroke-width="7" stroke-linecap="round"/><path d="M30 86 A30 30 0 0 1 90 86" fill="none" stroke="#eab308" stroke-width="7" stroke-linecap="round"/><path d="M37 86 A23 23 0 0 1 83 86" fill="none" stroke="#22c55e" stroke-width="7" stroke-linecap="round"/><path d="M44 86 A16 16 0 0 1 76 86" fill="none" stroke="#3b82f6" stroke-width="7" stroke-linecap="round"/><circle cx="24" cy="88" r="12" fill="#ffffff"/><circle cx="36" cy="90" r="10" fill="#ffffff"/><circle cx="96" cy="88" r="12" fill="#ffffff"/><circle cx="84" cy="90" r="10" fill="#ffffff"/></svg>`,
+                carrot: `<svg viewBox="0 0 120 120" class="w-24 h-24 drop-shadow-xs"><path d="M60 34 C50 18 38 20 44 34 C34 26 28 36 42 42" fill="none" stroke="#16a34a" stroke-width="5" stroke-linecap="round"/><path d="M60 34 C70 18 82 20 76 34 C86 26 92 36 78 42" fill="none" stroke="#22c55e" stroke-width="5" stroke-linecap="round"/><path d="M42 42 C42 36 78 36 78 42 L63 102 C61 106 59 106 57 102 Z" fill="#f97316"/><path d="M48 56 H62 M54 70 H70 M52 84 H63" stroke="#ea580c" stroke-width="3" stroke-linecap="round"/></svg>`,
+                tiger: `<svg viewBox="0 0 120 120" class="w-24 h-24 drop-shadow-xs"><circle cx="32" cy="36" r="12" fill="#f97316"/><circle cx="88" cy="36" r="12" fill="#f97316"/><circle cx="60" cy="64" r="34" fill="#fb923c"/><path d="M60 30 V42 M46 34 L50 43 M74 34 L70 43 M28 60 H38 M82 60 H92 M30 70 H40 M80 70 H90" stroke="#1e293b" stroke-width="3.5" stroke-linecap="round"/><ellipse cx="60" cy="76" rx="16" ry="12" fill="#ffedd5"/><circle cx="48" cy="58" r="4" fill="#1e293b"/><circle cx="72" cy="58" r="4" fill="#1e293b"/><polygon points="55,70 65,70 60,76" fill="#be123c"/><path d="M52 81 Q60 87 68 81" fill="none" stroke="#1e293b" stroke-width="2.5" stroke-linecap="round"/></svg>`,
+                strawberry: `<svg viewBox="0 0 120 120" class="w-24 h-24 drop-shadow-xs"><path d="M34 44 C34 28 86 28 86 44 C86 74 66 98 60 102 C54 98 34 74 34 44 Z" fill="#f43f5e"/><path d="M40 36 L52 44 L60 32 L68 44 L80 36 L74 28 L46 28 Z" fill="#22c55e"/><path d="M60 28 V18" stroke="#15803d" stroke-width="4" stroke-linecap="round"/><circle cx="48" cy="54" r="2" fill="#fef08a"/><circle cx="60" cy="52" r="2" fill="#fef08a"/><circle cx="72" cy="54" r="2" fill="#fef08a"/><circle cx="52" cy="68" r="2" fill="#fef08a"/><circle cx="68" cy="68" r="2" fill="#fef08a"/><circle cx="60" cy="82" r="2" fill="#fef08a"/></svg>`,
+                sun: `<svg viewBox="0 0 120 120" class="w-24 h-24 drop-shadow-xs"><g stroke="#f59e0b" stroke-width="5" stroke-linecap="round"><line x1="60" y1="12" x2="60" y2="24"/><line x1="60" y1="96" x2="60" y2="108"/><line x1="12" y1="60" x2="24" y2="60"/><line x1="96" y1="60" x2="108" y2="60"/><line x1="26" y1="26" x2="35" y2="35"/><line x1="85" y1="85" x2="94" y2="94"/><line x1="94" y1="26" x2="85" y2="35"/><line x1="35" y1="85" x2="26" y2="94"/></g><circle cx="60" cy="60" r="26" fill="#facc15" stroke="#f59e0b" stroke-width="3"/><circle cx="51" cy="56" r="3" fill="#78350f"/><circle cx="69" cy="56" r="3" fill="#78350f"/><path d="M52 67 Q60 74 68 67" fill="none" stroke="#78350f" stroke-width="2.5" stroke-linecap="round"/></svg>`,
+                snake: `<svg viewBox="0 0 120 120" class="w-24 h-24 drop-shadow-xs"><path d="M28 88 C28 72 88 78 88 62 C88 46 36 52 36 36 C36 24 56 22 72 28" fill="none" stroke="#22c55e" stroke-width="12" stroke-linecap="round"/><circle cx="76" cy="29" r="10" fill="#16a34a"/><circle cx="78" cy="26" r="2.5" fill="#ffffff"/><circle cx="78" cy="26" r="1.2" fill="#0f172a"/><path d="M86 31 L96 28 M86 31 L95 35" stroke="#ef4444" stroke-width="2" stroke-linecap="round"/></svg>`,
+                zebra: `<svg viewBox="0 0 120 120" class="w-24 h-24 drop-shadow-xs"><ellipse cx="38" cy="34" rx="8" ry="16" fill="#f8fafc" stroke="#334155" stroke-width="3"/><ellipse cx="82" cy="34" rx="8" ry="16" fill="#f8fafc" stroke="#334155" stroke-width="3"/><rect x="36" y="38" width="48" height="58" rx="22" fill="#ffffff" stroke="#334155" stroke-width="3"/><path d="M37 52 H50 M70 52 H83 M37 64 H48 M72 64 H83" stroke="#1e293b" stroke-width="4" stroke-linecap="round"/><ellipse cx="60" cy="80" rx="18" ry="14" fill="#cbd5e1"/><circle cx="49" cy="56" r="3.5" fill="#0f172a"/><circle cx="71" cy="56" r="3.5" fill="#0f172a"/><circle cx="53" cy="79" r="2.5" fill="#334155"/><circle cx="67" cy="79" r="2.5" fill="#334155"/></svg>`,
+                bicycle: `<svg viewBox="0 0 120 120" class="w-24 h-24 drop-shadow-xs"><circle cx="32" cy="78" r="18" fill="none" stroke="#334155" stroke-width="4"/><circle cx="88" cy="78" r="18" fill="none" stroke="#334155" stroke-width="4"/><path d="M32 78 L54 52 H78 L88 78 M54 52 L60 78 H32 M78 52 L60 78" fill="none" stroke="#3b82f6" stroke-width="4" stroke-linejoin="round"/><path d="M46 46 H58" stroke="#1e293b" stroke-width="4" stroke-linecap="round"/><path d="M74 42 H84 L78 52" fill="none" stroke="#1e293b" stroke-width="4" stroke-linecap="round"/></svg>`,
+                castle: `<svg viewBox="0 0 120 120" class="w-24 h-24 drop-shadow-xs"><rect x="26" y="48" width="68" height="52" rx="4" fill="#e2e8f0" stroke="#94a3b8" stroke-width="2.5"/><rect x="22" y="34" width="18" height="66" fill="#cbd5e1" stroke="#94a3b8" stroke-width="2.5"/><rect x="80" y="34" width="18" height="66" fill="#cbd5e1" stroke="#94a3b8" stroke-width="2.5"/><polygon points="20,34 31,16 42,34" fill="#6366f1"/><polygon points="78,34 89,16 100,34" fill="#6366f1"/><path d="M50 100 V76 A10 10 0 0 1 70 76 V100 Z" fill="#78350f"/></svg>`,
+                bus: `<svg viewBox="0 0 120 120" class="w-24 h-24 drop-shadow-xs"><rect x="18" y="36" width="84" height="48" rx="10" fill="#facc15" stroke="#ca8a04" stroke-width="3"/><rect x="26" y="44" width="16" height="16" rx="3" fill="#bae6fd"/><rect x="48" y="44" width="16" height="16" rx="3" fill="#bae6fd"/><rect x="70" y="44" width="22" height="16" rx="3" fill="#bae6fd"/><circle cx="36" cy="86" r="10" fill="#1e293b"/><circle cx="36" cy="86" r="4" fill="#94a3b8"/><circle cx="84" cy="86" r="10" fill="#1e293b"/><circle cx="84" cy="86" r="4" fill="#94a3b8"/></svg>`,
+                thumb: `<svg viewBox="0 0 120 120" class="w-24 h-24 drop-shadow-xs"><path d="M46 58 L54 28 C56 22 64 23 64 30 V50 H84 C90 50 93 56 91 61 L84 86 C82 91 77 94 71 94 H46 Z" fill="#fde68a" stroke="#d97706" stroke-width="3" stroke-linejoin="round"/><rect x="26" y="54" width="20" height="40" rx="5" fill="#3b82f6"/></svg>`,
+                feather: `<svg viewBox="0 0 120 120" class="w-24 h-24 drop-shadow-xs"><path d="M32 92 C44 54 66 28 94 22 C92 50 68 74 32 92 Z" fill="#38bdf8" stroke="#0284c7" stroke-width="2.5"/><path d="M24 100 C46 76 68 50 94 22" fill="none" stroke="#f8fafc" stroke-width="3" stroke-linecap="round"/></svg>`,
+                lion: `<svg viewBox="0 0 120 120" class="w-24 h-24 drop-shadow-xs"><circle cx="60" cy="62" r="38" fill="#d97706"/><circle cx="60" cy="64" r="26" fill="#fbbf24"/><circle cx="50" cy="58" r="3.5" fill="#1e293b"/><circle cx="70" cy="58" r="3.5" fill="#1e293b"/><polygon points="55,68 65,68 60,74" fill="#78350f"/><path d="M52 78 Q60 84 68 78" fill="none" stroke="#78350f" stroke-width="2.5" stroke-linecap="round"/></svg>`,
+                lemon: `<svg viewBox="0 0 120 120" class="w-24 h-24 drop-shadow-xs"><ellipse cx="60" cy="62" rx="36" ry="26" transform="rotate(-20 60 62)" fill="#facc15" stroke="#eab308" stroke-width="3"/><circle cx="26" cy="74" r="5" fill="#facc15"/><circle cx="94" cy="50" r="5" fill="#facc15"/><path d="M72 36 C78 24 90 24 88 34 C82 38 76 38 72 36 Z" fill="#22c55e"/></svg>`,
+                earth: `<svg viewBox="0 0 120 120" class="w-24 h-24 drop-shadow-xs"><circle cx="60" cy="60" r="36" fill="#38bdf8" stroke="#0284c7" stroke-width="3"/><path d="M38 42 C48 36 58 44 54 56 C50 66 36 64 34 54 Z" fill="#22c55e"/><path d="M68 48 C78 44 88 54 84 68 C80 78 66 82 62 72 C58 62 62 52 68 48 Z" fill="#22c55e"/></svg>`,
+                balloon: `<svg viewBox="0 0 120 120" class="w-24 h-24 drop-shadow-xs"><path d="M60 82 C60 94 52 98 60 108" fill="none" stroke="#64748b" stroke-width="2.5" stroke-linecap="round"/><ellipse cx="60" cy="48" rx="26" ry="32" fill="#f43f5e"/><polygon points="55,80 65,80 60,85" fill="#e11d48"/><ellipse cx="50" cy="36" rx="5" ry="10" transform="rotate(-20 50 36)" fill="#fda4af" opacity="0.7"/></svg>`,
+                shell: `<svg viewBox="0 0 120 120" class="w-24 h-24 drop-shadow-xs"><path d="M24 72 C24 38 96 38 96 72 C96 86 76 94 60 94 C44 94 24 86 24 72 Z" fill="#fbcfe8" stroke="#ec4899" stroke-width="3"/><path d="M60 94 L42 46 M60 94 L60 42 M60 94 L78 46" stroke="#f472b6" stroke-width="2.5" stroke-linecap="round"/></svg>`,
+                chair: `<svg viewBox="0 0 120 120" class="w-24 h-24 drop-shadow-xs"><rect x="38" y="24" width="44" height="38" rx="6" fill="#d97706"/><rect x="34" y="62" width="52" height="10" rx="4" fill="#b45309"/><line x1="40" y1="72" x2="40" y2="98" stroke="#78350f" stroke-width="6" stroke-linecap="round"/><line x1="80" y1="72" x2="80" y2="98" stroke="#78350f" stroke-width="6" stroke-linecap="round"/></svg>`,
+                fish: `<svg viewBox="0 0 120 120" class="w-24 h-24 drop-shadow-xs"><polygon points="84,60 106,42 106,78" fill="#fb923c"/><ellipse cx="56" cy="60" rx="34" ry="22" fill="#38bdf8"/><circle cx="36" cy="55" r="3.5" fill="#0f172a"/><path d="M52 46 Q62 60 52 74" fill="none" stroke="#0284c7" stroke-width="3" stroke-linecap="round"/></svg>`,
+                cheese: `<svg viewBox="0 0 120 120" class="w-24 h-24 drop-shadow-xs"><polygon points="24,78 96,78 96,46 24,62" fill="#facc15" stroke="#eab308" stroke-width="3" stroke-linejoin="round"/><polygon points="24,62 96,46 66,30" fill="#fef08a" stroke="#eab308" stroke-width="3" stroke-linejoin="round"/><circle cx="48" cy="68" r="5" fill="#eab308"/><circle cx="74" cy="64" r="6" fill="#eab308"/><circle cx="84" cy="54" r="3.5" fill="#eab308"/></svg>`,
+                mushroom: `<svg viewBox="0 0 120 120" class="w-24 h-24 drop-shadow-xs"><rect x="48" y="62" width="24" height="34" rx="8" fill="#fef3c7" stroke="#d97706" stroke-width="2.5"/><path d="M24 64 C24 32 96 32 96 64 Z" fill="#ef4444"/><circle cx="44" cy="50" r="6" fill="#ffffff"/><circle cx="64" cy="44" r="7" fill="#ffffff"/><circle cx="78" cy="54" r="5" fill="#ffffff"/></svg>`,
+                watch: `<svg viewBox="0 0 120 120" class="w-24 h-24 drop-shadow-xs"><rect x="48" y="16" width="24" height="88" rx="6" fill="#334155"/><circle cx="60" cy="60" r="24" fill="#f8fafc" stroke="#64748b" stroke-width="4"/><path d="M60 46 V60 L70 66" fill="none" stroke="#0f172a" stroke-width="3" stroke-linecap="round"/></svg>`
+            };
+
+            const matchedKey = Object.keys(illustrations).find(k => key.includes(k));
+            const visualContent = matchedKey
+                ? illustrations[matchedKey]
+                : `<span class="text-6xl sm:text-7xl select-none drop-shadow-xs transform group-hover:scale-110 transition-transform duration-300">${escapeHtml(w.emoji || '🖼️')}</span>`;
+
+            return `
+                <div class="relative w-full h-36 sm:h-40 rounded-2xl bg-gradient-to-br ${bgGradient} border ${ringColor} flex items-center justify-center overflow-hidden mb-3 group">
+                    <div class="absolute -top-6 -right-6 w-20 h-20 rounded-full bg-white/40 pointer-events-none"></div>
+                    <div class="absolute -bottom-6 -left-6 w-16 h-16 rounded-full bg-white/40 pointer-events-none"></div>
+                    ${visualContent}
+                    ${w.en ? `
+                        <span class="absolute top-2.5 right-2.5 text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-white/90 backdrop-blur-xs text-slate-600 shadow-2xs border border-slate-200/60">
+                            ${escapeHtml(w.en)}
+                        </span>
+                    ` : ''}
+                </div>
+            `;
+        }
+
+        async function playSoundEffect(type) {
+            try {
+                if (!window.Tone) return;
+                if (!toneInitialized) {
+                    await Tone.start();
+                    toneInitialized = true;
+                }
+                const synth = new Tone.PolySynth(Tone.Synth, {
+                    oscillator: { type: 'triangle' },
+                    envelope: { attack: 0.01, decay: 0.15, sustain: 0.05, release: 0.3 }
+                }).toDestination();
+                synth.volume.value = -10;
+
+                const now = Tone.now();
+                if (type === 'success') {
+                    synth.triggerAttackRelease('C5', '16n', now);
+                    synth.triggerAttackRelease('E5', '16n', now + 0.08);
+                    synth.triggerAttackRelease('G5', '8n', now + 0.16);
+                } else if (type === 'retry') {
+                    synth.triggerAttackRelease('E4', '16n', now);
+                    synth.triggerAttackRelease('C4', '8n', now + 0.11);
+                } else if (type === 'complete') {
+                    synth.triggerAttackRelease(['C5', 'E5', 'G5'], '8n', now);
+                    synth.triggerAttackRelease(['D5', 'F#5', 'A5'], '8n', now + 0.15);
+                    synth.triggerAttackRelease(['E5', 'G#5', 'B5', 'C6'], '4n', now + 0.3);
+                }
+            } catch (e) {
+                // Ignore audio context restrictions
+            }
+        }
+
+        // ==========================================
+        // 4. AUDIO PLAYBACK (GEMINI TTS + BROWSER FALLBACK)
+        // ==========================================
+        function speakWithBrowserFallback(word, rate = 0.9) {
+            if (!('speechSynthesis' in window)) {
+                showToast('Audio playback is unavailable in this browser.', 'error');
+                return;
+            }
+            window.speechSynthesis.cancel();
+            const utter = new SpeechSynthesisUtterance(word);
+            const targetLang = getActiveLang().bcp47;
+            utter.lang = targetLang;
+            utter.rate = rate;
+
+            // Explicitly prefer a Cantonese (zh-HK / yue) voice when practicing Cantonese
+            if (activeLangCode === 'yue' && typeof window.speechSynthesis.getVoices === 'function') {
+                const voices = window.speechSynthesis.getVoices();
+                const hkVoice = voices.find(v =>
+                    v.lang.toLowerCase() === 'zh-hk' ||
+                    v.lang.toLowerCase().includes('yue') ||
+                    /cantonese|hong\s*kong|sin-ji|hiu\s*gaai|wan\s*lung/i.test(v.name)
+                );
+                if (hkVoice) {
+                    utter.voice = hkVoice;
+                    utter.lang = hkVoice.lang;
+                }
+            }
+
+            window.speechSynthesis.speak(utter);
+        }
+
+        function base64ToArrayBuffer(base64) {
+            const binaryString = atob(base64);
+            const len = binaryString.length;
+            const bytes = new Uint8Array(len);
+            for (let i = 0; i < len; i++) {
+                bytes[i] = binaryString.charCodeAt(i);
+            }
+            return bytes.buffer;
+        }
+
+        function pcmToWav(pcm16, sampleRate) {
+            const numChannels = 1;
+            const bytesPerSample = 2;
+            const blockAlign = numChannels * bytesPerSample;
+            const byteRate = sampleRate * blockAlign;
+            const dataSize = pcm16.byteLength;
+            const buffer = new ArrayBuffer(44 + dataSize);
+            const view = new DataView(buffer);
+
+            const writeString = (offset, str) => {
+                for (let i = 0; i < str.length; i++) {
+                    view.setUint8(offset + i, str.charCodeAt(i));
+                }
+            };
+
+            writeString(0, 'RIFF');
+            view.setUint32(4, 36 + dataSize, true);
+            writeString(8, 'WAVE');
+            writeString(12, 'fmt ');
+            view.setUint32(16, 16, true);
+            view.setUint16(20, 1, true);
+            view.setUint16(22, numChannels, true);
+            view.setUint32(24, sampleRate, true);
+            view.setUint32(28, byteRate, true);
+            view.setUint16(32, blockAlign, true);
+            view.setUint16(34, 16, true);
+            writeString(36, 'data');
+            view.setUint32(40, dataSize, true);
+
+            new Uint8Array(buffer, 44).set(new Uint8Array(pcm16.buffer));
+            return new Blob([buffer], { type: 'audio/wav' });
+        }
+
+        async function playWordAudio(wordId, rate = 1.0) {
+            const wordObj = findWordById(wordId);
+            if (!wordObj) return;
+
+            if (currentAudioEl) {
+                currentAudioEl.pause();
+                currentAudioEl = null;
+            }
+
+            const cacheKey = `${activeLangCode}:${wordObj.word}`;
+            if (ttsAudioCache.has(cacheKey)) {
+                const audio = new Audio(ttsAudioCache.get(cacheKey));
+                audio.playbackRate = rate;
+                currentAudioEl = audio;
+                audio.play().catch(() => speakWithBrowserFallback(wordObj.word, rate * 0.9));
+                return;
+            }
+
+            try {
+                const langCfg = getActiveLang();
+                const ttsPrompt = activeLangCode === 'yue'
+                    ? `Please pronounce this Hong Kong Cantonese word clearly and naturally with accurate Cantonese tones${wordObj.reading ? ` (${wordObj.reading})` : ''}: ${wordObj.word}`
+                    : `Pronounce this ${langCfg.geminiLangName} word clearly and naturally: ${wordObj.word}`;
+
+                const payload = {
+                    contents: [{
+                        parts: [{ text: ttsPrompt }]
+                    }],
+                    generationConfig: {
+                        responseModalities: ["AUDIO"],
+                        speechConfig: {
+                            voiceConfig: {
+                                prebuiltVoiceConfig: { voiceName: langCfg.voiceName }
+                            }
+                        }
+                    },
+                    model: "gemini-2.5-flash-preview-tts"
+                };
+
+                const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent?key=${apiKey}`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                if (!response.ok) throw new Error('TTS unavailable');
+                const result = await response.json();
+                const part = result?.candidates?.[0]?.content?.parts?.[0];
+                const audioData = part?.inlineData?.data;
+                const mimeType = part?.inlineData?.mimeType || '';
+
+                if (!audioData || !mimeType.startsWith('audio/')) {
+                    throw new Error('No audio returned');
+                }
+
+                const rateMatch = mimeType.match(/rate=(\d+)/);
+                const sampleRate = rateMatch ? parseInt(rateMatch[1], 10) : 24000;
+                const pcm16 = new Int16Array(base64ToArrayBuffer(audioData));
+                const wavBlob = pcmToWav(pcm16, sampleRate);
+                const audioUrl = URL.createObjectURL(wavBlob);
+
+                ttsAudioCache.set(cacheKey, audioUrl);
+                const audio = new Audio(audioUrl);
+                audio.playbackRate = rate;
+                currentAudioEl = audio;
+                await audio.play();
+            } catch (err) {
+                speakWithBrowserFallback(wordObj.word, rate * 0.9);
+            }
+        }
+
+        // ==========================================
+        // 5. SPEECH RECOGNITION + GEMINI AUDIO CHECK
+        // ==========================================
+        function normalizeText(str) {
+            if (!str) return '';
+            return str
+                .toLowerCase()
+                .replace(/ё/g, 'е')
+                .replace(/[\s.,!?;:'"«»()\-。、！？「」『』・，]/g, '')
+                .trim();
+        }
+
+        function evaluateSpokenMatch(spokenText, targetWord) {
+            const spokenNorm = normalizeText(spokenText);
+            const targetNorm = normalizeText(targetWord);
+            if (!spokenNorm || !targetNorm) return false;
+            return (
+                spokenNorm === targetNorm ||
+                spokenNorm.includes(targetNorm) ||
+                (spokenNorm.length >= 2 && targetNorm.includes(spokenNorm) && spokenNorm.length >= targetNorm.length - 1)
+            );
+        }
+
+        function stopActiveCapture() {
+            if (recordingTimeout) {
+                clearTimeout(recordingTimeout);
+                recordingTimeout = null;
+            }
+            if (browserRecognition) {
+                try { browserRecognition.abort(); } catch (e) {}
+                browserRecognition = null;
+            }
+            if (mediaRecorder && mediaRecorder.state === 'recording') {
+                try { mediaRecorder.stop(); } catch (e) {}
+            }
+            if (activeMicStream) {
+                activeMicStream.getTracks().forEach(t => t.stop());
+                activeMicStream = null;
+            }
+            activeListeningWordId = null;
+        }
+
+        function toggleSpeechPractice(wordId) {
+            const wordObj = findWordById(wordId);
+            if (!wordObj) return;
+
+            if (activeListeningWordId === wordId) {
+                if (mediaRecorder && mediaRecorder.state === 'recording') {
+                    mediaRecorder.stop();
+                } else {
+                    stopActiveCapture();
+                    wordObj.status = 'idle';
+                    renderBoard();
+                }
+                return;
+            }
+
+            stopActiveCapture();
+            activeListeningWordId = wordId;
+            wordObj.status = 'recording';
+            renderBoard();
+
+            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+            if (SpeechRecognition && activeLangCode === 'en') {
+                startBrowserSpeechRecognition(wordObj, SpeechRecognition);
+            } else {
+                startGeminiAudioRecording(wordObj, SpeechRecognition);
+            }
+        }
+
+        function startBrowserSpeechRecognition(wordObj, SpeechRecognition) {
+            const recognition = new SpeechRecognition();
+            browserRecognition = recognition;
+            recognition.lang = getActiveLang().bcp47;
+            recognition.interimResults = false;
+            recognition.maxAlternatives = 3;
+
+            let gotResult = false;
+
+            recognition.onresult = (event) => {
+                gotResult = true;
+                const alternatives = [];
+                for (let i = 0; i < event.results[0].length; i++) {
+                    alternatives.push(event.results[0][i].transcript.trim());
+                }
+                const bestTranscript = alternatives[0] || '';
+                const matched = alternatives.some(alt => evaluateSpokenMatch(alt, wordObj.word));
+
+                activeListeningWordId = null;
+                browserRecognition = null;
+
+                if (matched) {
+                    handleCorrectPronunciation(wordObj, bestTranscript);
+                } else {
+                    handleIncorrectPronunciation(wordObj, bestTranscript, null);
+                }
+            };
+
+            recognition.onerror = (event) => {
+                activeListeningWordId = null;
+                browserRecognition = null;
+                wordObj.status = 'idle';
+                renderBoard();
+                if (event.error === 'not-allowed') {
+                    showToast('Microphone permission denied. You can also use SLP Manual Mode.', 'error');
+                } else if (event.error === 'no-speech') {
+                    showToast('No speech detected — tap Speak and say the word clearly.', 'info');
+                }
+            };
+
+            recognition.onend = () => {
+                if (!gotResult && activeListeningWordId === wordObj.id) {
+                    activeListeningWordId = null;
+                    browserRecognition = null;
+                    wordObj.status = 'idle';
+                    renderBoard();
+                }
+            };
+
+            try {
+                recognition.start();
+            } catch (e) {
+                activeListeningWordId = null;
+                wordObj.status = 'idle';
+                renderBoard();
+            }
+        }
+
+        async function startGeminiAudioRecording(wordObj, SpeechRecognitionFallback) {
+            try {
+                const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                activeMicStream = stream;
+                recordedChunks = [];
+                const recorder = new MediaRecorder(stream);
+                mediaRecorder = recorder;
+
+                recorder.ondataavailable = (e) => {
+                    if (e.data && e.data.size > 0) recordedChunks.push(e.data);
+                };
+
+                recorder.onstop = async () => {
+                    stream.getTracks().forEach(t => t.stop());
+                    activeMicStream = null;
+                    activeListeningWordId = null;
+
+                    if (recordedChunks.length === 0) {
+                        wordObj.status = 'idle';
+                        renderBoard();
+                        return;
+                    }
+
+                    wordObj.status = 'analyzing';
+                    renderBoard();
+
+                    const audioBlob = new Blob(recordedChunks, { type: recorder.mimeType || 'audio/webm' });
+                    await analyzeAudioWithGemini(wordObj, audioBlob);
+                };
+
+                recorder.start();
+                recordingTimeout = setTimeout(() => {
+                    if (recorder.state === 'recording') recorder.stop();
+                }, 3200);
+            } catch (err) {
+                activeListeningWordId = null;
+                if (SpeechRecognitionFallback) {
+                    startBrowserSpeechRecognition(wordObj, SpeechRecognitionFallback);
+                } else {
+                    wordObj.status = 'idle';
+                    renderBoard();
+                    showToast('Microphone unavailable. Enable SLP Manual Mode in the header to score manually.', 'info');
+                }
+            }
+        }
+
+        function blobToBase64(blob) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onloadend = () => {
+                    const dataUrl = reader.result;
+                    resolve(dataUrl.split(',')[1]);
+                };
+                reader.onerror = reject;
+                reader.readAsDataURL(blob);
+            });
+        }
+
+        async function analyzeAudioWithGemini(wordObj, audioBlob) {
+            try {
+                const base64Audio = await blobToBase64(audioBlob);
+                const langCfg = getActiveLang();
+
+                const prompt = activeLangCode === 'yue'
+                    ? `You are a supportive Hong Kong speech-language pathologist (言語治療師) evaluating a student's Hong Kong Cantonese pronunciation of the target word "${wordObj.word}" (Jyutping: ${wordObj.reading}).
+Listen carefully to the audio:
+1. Transcribe what the student actually said in Traditional Chinese / Hong Kong Cantonese (including approximate Jyutping if mispronounced).
+2. Decide if they pronounced "${wordObj.word}" accurately and clearly (true/false). Pay special attention to common Cantonese articulation errors such as velar fronting (g/k -> d/t, e.g. 哥哥 -> 多多), unaspirated/aspirated confusion (p/t/k/c vs b/d/g/z), and Hong Kong lazy sounds (懶音: n/l confusion or dropping initial ng-). If misarticulated, mark isCorrect as false.
+3. Provide a brief, encouraging 1-sentence coaching tip in natural Hong Kong Cantonese (Traditional Chinese) if incorrect.`
+                    : `You are a supportive speech-language pathologist evaluating a student's pronunciation of the ${langCfg.geminiLangName} target word "${wordObj.word}" (${wordObj.reading}).
+Listen carefully to the audio:
+1. Transcribe what the student actually said in ${langCfg.geminiLangName}.
+2. Decide if they pronounced "${wordObj.word}" accurately and clearly (true/false). If they substituted a common misarticulated sound (e.g., wabbit for rabbit, fumb for thumb, s/sh or l/r confusion), mark isCorrect as false.
+3. Provide a brief, encouraging 1-sentence coaching tip in ${langCfg.geminiLangName} if incorrect.`;
+
+                const payload = {
+                    contents: [{
+                        role: 'user',
+                        parts: [
+                            { text: prompt },
+                            {
+                                inlineData: {
+                                    mimeType: audioBlob.type || 'audio/webm',
+                                    data: base64Audio
+                                }
+                            }
+                        ]
+                    }],
+                    generationConfig: {
+                        responseMimeType: 'application/json',
+                        responseSchema: {
+                            type: 'OBJECT',
+                            properties: {
+                                heard: { type: 'STRING' },
+                                isCorrect: { type: 'BOOLEAN' },
+                                feedback: { type: 'STRING' }
+                            },
+                            required: ['heard', 'isCorrect', 'feedback']
+                        }
+                    }
+                };
+
+                const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                if (!response.ok) throw new Error('Gemini analysis unavailable');
+                const result = await response.json();
+                const text = result?.candidates?.[0]?.content?.parts?.[0]?.text;
+                const parsed = JSON.parse(text);
+
+                const matched = parsed.isCorrect || evaluateSpokenMatch(parsed.heard, wordObj.word);
+                if (matched) {
+                    handleCorrectPronunciation(wordObj, parsed.heard || wordObj.word);
+                } else {
+                    handleIncorrectPronunciation(wordObj, parsed.heard || '...', parsed.feedback);
+                }
+            } catch (err) {
+                wordObj.status = 'idle';
+                renderBoard();
+                showToast('Voice check could not connect — use SLP Manual Mode or retry.', 'info');
+            }
+        }
+
+        // ==========================================
+        // 6. CORE DISAPPEARING / KEEPING MECHANIC
+        // ==========================================
+        function handleCorrectPronunciation(wordObj, heardText) {
+            wordObj.attempts += 1;
+            wordObj.lastHeard = heardText || wordObj.word;
+            wordObj.feedbackNote = null;
+            wordObj.status = 'matched';
+            streakCount += 1;
+            updateHeaderStats();
+            playSoundEffect('success');
+
+            renderBoard();
+
+            const cardEl = document.getElementById(`card-${wordObj.id}`);
+            if (cardEl) {
+                setTimeout(() => {
+                    cardEl.classList.add('animate-disappear');
+                }, 160);
+            }
+
+            setTimeout(() => {
+                wordObj.mastered = true;
+                wordObj.status = 'idle';
+                renderBoard();
+                renderCategoryTabs();
+
+                const activeCat = getActiveCategory();
+                if (activeCat.words.length > 0 && activeCat.words.every(w => w.mastered)) {
+                    playSoundEffect('complete');
+                }
+            }, 680);
+        }
+
+        function handleIncorrectPronunciation(wordObj, heardText, feedbackNote) {
+            wordObj.attempts += 1;
+            wordObj.lastHeard = heardText || '—';
+            wordObj.feedbackNote = feedbackNote || null;
+            wordObj.status = 'retry';
+            streakCount = 0;
+            updateHeaderStats();
+            playSoundEffect('retry');
+            renderBoard();
+
+            const cardEl = document.getElementById(`card-${wordObj.id}`);
+            if (cardEl) {
+                cardEl.classList.remove('animate-shake');
+                void cardEl.offsetWidth;
+                cardEl.classList.add('animate-shake');
+            }
+        }
+
+        function manualScoreWord(wordId, isCorrect) {
+            const wordObj = findWordById(wordId);
+            if (!wordObj) return;
+            if (isCorrect) {
+                handleCorrectPronunciation(wordObj, wordObj.word);
+            } else {
+                handleIncorrectPronunciation(wordObj, 'Manual retry', wordObj.tip);
+            }
+        }
+
+        // ==========================================
+        // 7. UI RENDERING & DRAWERS / MODALS
+        // ==========================================
+        function renderCategoryTabs() {
+            const container = document.getElementById('category-tabs');
+            if (!container) return;
+            const curriculum = getActiveLang().curriculum;
+
+            container.innerHTML = curriculum.map(cat => {
+                const isActive = cat.id === activeCategoryId;
+                const remaining = cat.words.filter(w => !w.mastered).length;
+                const total = cat.words.length;
+                const isDone = total > 0 && remaining === 0;
+
+                return `
+                    <button
+                        onclick="selectCategory('${cat.id}')"
+                        role="tab"
+                        aria-selected="${isActive}"
+                        class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center gap-2 cursor-pointer ${
+                            isActive
+                                ? 'bg-brand-600 text-white shadow-xs'
+                                : 'bg-slate-100/80 text-slate-600 hover:bg-slate-200/70 hover:text-slate-900'
+                        }">
+                        <span>${escapeHtml(cat.label)}</span>
+                        <span class="text-[11px] px-1.5 py-0.5 rounded-full font-bold ${
+                            isActive
+                                ? 'bg-white/20 text-white'
+                                : isDone
+                                    ? 'bg-emerald-100 text-emerald-700'
+                                    : 'bg-white text-slate-600'
+                        }">
+                            ${isDone ? '✓' : `${remaining}/${total}`}
+                        </span>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function selectCategory(catId) {
+            stopActiveCapture();
+            activeCategoryId = catId;
+            renderCategoryTabs();
+            renderBoard();
+        }
+
+        function nextCategory() {
+            const curriculum = getActiveLang().curriculum;
+            const idx = curriculum.findIndex(c => c.id === activeCategoryId);
+            const nextIdx = (idx + 1) % curriculum.length;
+            selectCategory(curriculum[nextIdx].id);
+        }
+
+        function updateHeaderStats() {
+            const cat = getActiveCategory();
+            const total = cat.words.length;
+            const mastered = cat.words.filter(w => w.mastered).length;
+            const remaining = total - mastered;
+
+            document.getElementById('streak-count').textContent = streakCount;
+            document.getElementById('remaining-count').textContent = remaining;
+            document.getElementById('mastered-count').textContent = mastered;
+
+            const pct = total > 0 ? Math.round((mastered / total) * 100) : 0;
+            document.getElementById('progress-bar').style.width = `${pct}%`;
+        }
+
+        function renderBoard() {
+            const cat = getActiveCategory();
+            const ui = getActiveLang().ui;
+            const showHints = document.getElementById('toggle-ipa')?.checked ?? true;
+
+            document.getElementById('tip-sound-text').textContent = cat.tip;
+            updateHeaderStats();
+
+            const grid = document.getElementById('word-grid');
+            const completeState = document.getElementById('board-complete-state');
+            const activeWords = cat.words.filter(w => !w.mastered);
+
+            if (cat.words.length === 0) {
+                completeState.classList.add('hidden');
+                grid.classList.remove('hidden');
+                grid.innerHTML = `
+                    <div class="col-span-full bg-white border-2 border-dashed border-slate-200 rounded-3xl p-10 text-center max-w-lg mx-auto my-4">
+                        <div class="text-4xl mb-3">📝</div>
+                        <h3 class="font-display font-bold text-lg text-slate-900 mb-1">${escapeHtml(ui.emptyCustomTitle)}</h3>
+                        <p class="text-sm text-slate-500 mb-5">${escapeHtml(ui.emptyCustomDesc)}</p>
+                        <button onclick="openCustomModal()" class="px-4 py-2.5 rounded-xl text-sm font-semibold bg-brand-600 hover:bg-brand-700 text-white transition cursor-pointer">
+                            ${escapeHtml(ui.addWordBtn)}
+                        </button>
+                    </div>
+                `;
+                renderMasteredDrawer();
+                if (window.lucide) lucide.createIcons();
+                return;
+            }
+
+            if (activeWords.length === 0) {
+                grid.classList.add('hidden');
+                completeState.classList.remove('hidden');
+                document.getElementById('completed-category-name').textContent = cat.label;
+                renderMasteredDrawer();
+                if (window.lucide) lucide.createIcons();
+                return;
+            }
+
+            completeState.classList.add('hidden');
+            grid.classList.remove('hidden');
+
+            grid.innerHTML = activeWords.map(w => {
+                const isRecording = w.status === 'recording';
+                const isAnalyzing = w.status === 'analyzing';
+                const isRetry = w.status === 'retry';
+                const isMatched = w.status === 'matched';
+
+                let cardBorder = 'border-slate-200/90 bg-white';
+                if (isRecording) cardBorder = 'border-rose-400 ring-4 ring-rose-100 bg-white';
+                else if (isAnalyzing) cardBorder = 'border-brand-400 ring-4 ring-brand-100 bg-white';
+                else if (isRetry) cardBorder = 'border-amber-300 bg-amber-50/40';
+                else if (isMatched) cardBorder = 'border-emerald-400 bg-emerald-50/60';
+
+                return `
+                    <article id="card-${w.id}" class="rounded-3xl border-2 ${cardBorder} p-5 shadow-xs hover:shadow-md transition-all flex flex-col justify-between gap-4 animate-card-pop">
+                        <!-- Card Header: Picture Above the Word + Target Word + Phonetics -->
+                        <div>
+                            ${getWordPictureHtml(w)}
+
+                            <div class="flex items-center justify-between gap-2 mb-1">
+                                <h3 class="font-display font-extrabold text-3xl sm:text-4xl text-slate-900 tracking-tight">
+                                    ${escapeHtml(w.word)}
+                                </h3>
+                                ${isRetry ? `
+                                    <span class="inline-flex items-center gap-1 text-xs font-bold px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 border border-amber-200 shrink-0">
+                                        <i data-lucide="refresh-cw" class="w-3 h-3"></i>
+                                        ${escapeHtml(ui.retryBadge)}
+                                    </span>
+                                ` : isMatched ? `
+                                    <span class="inline-flex items-center gap-1 text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200 shrink-0">
+                                        <i data-lucide="check" class="w-3 h-3"></i>
+                                        ${escapeHtml(ui.matchBadge)}
+                                    </span>
+                                ` : ''}
+                            </div>
+
+                            ${showHints && w.reading ? `
+                                <p class="text-sm font-semibold text-brand-600 mb-2">${escapeHtml(w.reading)}</p>
+                            ` : ''}
+
+                            ${showHints && w.tip ? `
+                                <p class="text-xs text-slate-600 bg-slate-50 rounded-xl p-2.5 border border-slate-100 leading-relaxed">
+                                    <span class="font-bold text-slate-700">${escapeHtml(ui.tipPrefix)}</span>${escapeHtml(w.tip)}
+                                </p>
+                            ` : ''}
+                        </div>
+
+                        <!-- Feedback Status Box -->
+                        <div class="min-h-[44px] flex items-center">
+                            ${isRetry ? `
+                                <div class="w-full rounded-xl bg-amber-100/80 border border-amber-200 px-3 py-2 text-xs text-amber-950">
+                                    <div class="font-bold">
+                                        ${escapeHtml(ui.heardPrefix)} <span class="underline decoration-amber-500">“${escapeHtml(w.lastHeard)}”</span>
+                                    </div>
+                                    ${w.feedbackNote ? `<div class="mt-0.5 text-amber-900">${escapeHtml(w.feedbackNote)}</div>` : ''}
+                                </div>
+                            ` : isMatched ? `
+                                <div class="w-full rounded-xl bg-emerald-100 border border-emerald-200 px-3 py-2 text-xs font-bold text-emerald-900">
+                                    ${escapeHtml(ui.heardPrefix)} “${escapeHtml(w.lastHeard)}” ✓
+                                </div>
+                            ` : `
+                                <p class="text-xs text-slate-400 leading-snug">${escapeHtml(ui.defaultPrompt)}</p>
+                            `}
+                        </div>
+
+                        <!-- Action Buttons: Listen, Slow, Speak -->
+                        <div class="grid grid-cols-12 gap-2 pt-1">
+                            <button
+                                onclick="playWordAudio('${w.id}', 1.0)"
+                                class="col-span-4 py-2.5 px-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 hover:bg-slate-200/80 text-slate-800 transition flex items-center justify-center gap-1.5 cursor-pointer"
+                                title="Listen to normal pronunciation">
+                                <i data-lucide="volume-2" class="w-4 h-4 text-brand-600 shrink-0"></i>
+                                <span class="truncate">${escapeHtml(ui.listenBtn)}</span>
+                            </button>
+
+                            <button
+                                onclick="playWordAudio('${w.id}', 0.58)"
+                                class="col-span-3 py-2.5 px-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 hover:bg-slate-200/80 text-slate-700 transition flex items-center justify-center gap-1 cursor-pointer"
+                                title="Listen slowly syllable by syllable">
+                                <i data-lucide="snail" class="w-4 h-4 text-slate-500 shrink-0"></i>
+                                <span class="truncate">${escapeHtml(ui.slowBtn)}</span>
+                            </button>
+
+                            <button
+                                onclick="toggleSpeechPractice('${w.id}')"
+                                ${isAnalyzing ? 'disabled' : ''}
+                                class="col-span-5 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold text-white shadow-xs transition flex items-center justify-center gap-1.5 cursor-pointer ${
+                                    isRecording
+                                        ? 'bg-rose-600 hover:bg-rose-700 animate-pulse'
+                                        : isAnalyzing
+                                            ? 'bg-brand-400 cursor-wait'
+                                            : 'bg-brand-600 hover:bg-brand-700'
+                                }">
+                                <i data-lucide="${isRecording ? 'square' : 'mic'}" class="w-4 h-4 shrink-0"></i>
+                                <span class="truncate">${escapeHtml(isRecording ? ui.recordingBtn : isAnalyzing ? ui.analyzingBtn : ui.speakBtn)}</span>
+                            </button>
+                        </div>
+
+                        <!-- SLP / Teacher Manual Scoring Row -->
+                        ${teacherMode ? `
+                            <div class="pt-2.5 border-t border-slate-100 flex items-center justify-between gap-2">
+                                <span class="text-[11px] font-semibold text-slate-500">${escapeHtml(ui.slpLabel)}</span>
+                                <div class="flex items-center gap-1.5">
+                                    <button onclick="manualScoreWord('${w.id}', false)" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-amber-100 hover:bg-amber-200 text-amber-900 transition cursor-pointer">
+                                        ${escapeHtml(ui.slpRetry)}
+                                    </button>
+                                    <button onclick="manualScoreWord('${w.id}', true)" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-emerald-100 hover:bg-emerald-200 text-emerald-900 transition cursor-pointer">
+                                        ${escapeHtml(ui.slpPass)}
+                                    </button>
+                                </div>
+                            </div>
+                        ` : ''}
+                    </article>
+                `;
+            }).join('');
+
+            renderMasteredDrawer();
+            if (window.lucide) lucide.createIcons();
+        }
+
+        function renderMasteredDrawer() {
+            const list = document.getElementById('mastered-list');
+            if (!list) return;
+            const ui = getActiveLang().ui;
+            const cat = getActiveCategory();
+            const masteredWords = cat.words.filter(w => w.mastered);
+
+            if (masteredWords.length === 0) {
+                list.innerHTML = `
+                    <div class="text-center py-12 px-4">
+                        <div class="text-4xl mb-3">🌟</div>
+                        <h3 class="font-display font-bold text-base text-slate-800 mb-1">${escapeHtml(ui.emptyMasteredTitle)}</h3>
+                        <p class="text-xs text-slate-500">${escapeHtml(ui.emptyMasteredDesc)}</p>
+                    </div>
+                `;
+                return;
+            }
+
+            list.innerHTML = masteredWords.map(w => `
+                <div class="flex items-center justify-between gap-3 p-3 rounded-2xl bg-emerald-50/70 border border-emerald-200/80">
+                    <div class="flex items-center gap-3 min-w-0">
+                        <span class="text-2xl shrink-0">${escapeHtml(w.emoji || '✨')}</span>
+                        <div class="min-w-0">
+                            <div class="font-display font-bold text-base text-slate-900 truncate">${escapeHtml(w.word)}</div>
+                            <div class="text-[11px] font-semibold text-emerald-700">${escapeHtml(ui.masteredTag)}</div>
+                        </div>
+                    </div>
+                    <button onclick="restoreWord('${w.id}')" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 transition shrink-0 cursor-pointer">
+                        ${escapeHtml(ui.restoreBtn)}
+                    </button>
+                </div>
+            `).join('');
+        }
+
+        function restoreWord(wordId) {
+            const wordObj = findWordById(wordId);
+            if (!wordObj) return;
+            wordObj.mastered = false;
+            wordObj.status = 'idle';
+            wordObj.lastHeard = null;
+            wordObj.feedbackNote = null;
+            renderBoard();
+            renderCategoryTabs();
+        }
+
+        function resetCurrentDeck() {
+            stopActiveCapture();
+            const cat = getActiveCategory();
+            cat.words.forEach(w => {
+                w.mastered = false;
+                w.attempts = 0;
+                w.lastHeard = null;
+                w.feedbackNote = null;
+                w.status = 'idle';
+            });
+            streakCount = 0;
+            renderCategoryTabs();
+            renderBoard();
+        }
+
+        function toggleTeacherMode() {
+            teacherMode = !teacherMode;
+            const btn = document.getElementById('teacher-mode-btn');
+            if (btn) {
+                btn.classList.toggle('bg-brand-50', teacherMode);
+                btn.classList.toggle('border-brand-300', teacherMode);
+                btn.classList.toggle('text-brand-700', teacherMode);
+            }
+            renderBoard();
+        }
+
+        function toggleMasteredDrawer() {
+            const drawer = document.getElementById('mastered-drawer');
+            const backdrop = document.getElementById('mastered-drawer-backdrop');
+            const isClosed = drawer.classList.contains('translate-x-full');
+            if (isClosed) {
+                renderMasteredDrawer();
+                drawer.classList.remove('translate-x-full');
+                backdrop.classList.remove('hidden');
+            } else {
+                drawer.classList.add('translate-x-full');
+                backdrop.classList.add('hidden');
+            }
+        }
+
+        function openCustomModal() {
+            const modal = document.getElementById('custom-word-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            document.getElementById('custom-word-input').focus();
+        }
+
+        function closeCustomModal() {
+            const modal = document.getElementById('custom-word-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            document.getElementById('custom-word-form').reset();
+        }
+
+        function handleAddCustomWord(e) {
+            e.preventDefault();
+            const word = document.getElementById('custom-word-input').value.trim();
+            if (!word) return;
+
+            const emoji = document.getElementById('custom-emoji-input').value.trim() || '🗣️';
+            const reading = document.getElementById('custom-ipa-input').value.trim();
+            const en = document.getElementById('custom-en-input').value.trim();
+            const tip = document.getElementById('custom-tip-input').value.trim() || getActiveLang().ui.defaultCustomTip;
+
+            const customCat = getActiveLang().curriculum.find(c => c.id === 'custom') || getActiveCategory();
+            customCat.words.push({
+                id: 'custom-' + Date.now(),
+                word,
+                reading,
+                en,
+                emoji,
+                tip,
+                mastered: false,
+                attempts: 0,
+                lastHeard: null,
+                feedbackNote: null,
+                status: 'idle'
+            });
+
+            activeCategoryId = customCat.id;
+            closeCustomModal();
+            renderCategoryTabs();
+            renderBoard();
+        }
+
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            if (!container) return;
+            const toast = document.createElement('div');
+            const colors = type === 'error'
+                ? 'bg-rose-900 text-white'
+                : 'bg-slate-900 text-white';
+            toast.className = `${colors} text-xs sm:text-sm font-medium px-4 py-2.5 rounded-full shadow-lg animate-card-pop`;
+            toast.textContent = message;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transition = 'opacity 0.25s ease';
+                setTimeout(() => toast.remove(), 260);
+            }, 3400);
+        }
+
+        function escapeHtml(str) {
+            if (!str) return '';
+            return String(str).replace(/[&<>"']/g, function(m) {
+                return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[m];
+            });
+        }
+    </script>
+</body>
+</html>
