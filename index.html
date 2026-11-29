@@ -1,15 +1,15 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="zh-HK">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>ClearSpeak Studio — Misarticulation & Pronunciation Trainer</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Google Fonts: Inter & Plus Jakarta Sans -->
+    <!-- Google Fonts: Inter, Plus Jakarta Sans & Noto Sans TC -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Noto+Sans+TC:wght@400;500;700;900&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
     <!-- Lucide Icons -->
     <script src="https://unpkg.com/lucide@latest"></script>
     <!-- Tone.js for friendly synthesized chimes -->
@@ -20,8 +20,8 @@
             theme: {
                 extend: {
                     fontFamily: {
-                        sans: ['Inter', 'system-ui', 'sans-serif'],
-                        display: ['"Plus Jakarta Sans"', 'Inter', 'sans-serif'],
+                        sans: ['Inter', '"Noto Sans TC"', 'system-ui', 'sans-serif'],
+                        display: ['"Plus Jakarta Sans"', '"Noto Sans TC"', 'Inter', 'sans-serif'],
                     },
                     colors: {
                         brand: {
@@ -73,10 +73,10 @@
                         <h1 class="font-display font-bold text-base sm:text-lg text-slate-900 leading-tight">ClearSpeak Studio</h1>
                         <span class="hidden sm:inline-flex items-center gap-1 text-[11px] font-bold px-2 py-0.5 rounded-lg bg-brand-50 text-brand-700 border border-brand-200/70">
                             <i data-lucide="sparkles" class="w-3 h-3"></i>
-                            AI Voice + Browser Speech
+                            Browser Speech + AI
                         </span>
                     </div>
-                    <p id="app-subtitle" class="text-xs text-slate-500 hidden md:block">Say each word out loud — clear pronunciation makes the card disappear</p>
+                    <p id="app-subtitle" class="text-xs text-slate-500 hidden md:block">大聲讀出字詞 — 發音清晰準確，卡片就會自動消除</p>
                 </div>
             </div>
 
@@ -86,8 +86,8 @@
                 <div class="relative flex items-center bg-slate-100 rounded-xl border border-slate-200/80 px-2.5 py-1.5">
                     <i data-lucide="globe" class="w-3.5 h-3.5 text-brand-600 mr-1.5 shrink-0"></i>
                     <select id="language-select" onchange="switchLanguage(this.value)" aria-label="Select Practice Language" class="bg-transparent text-xs sm:text-sm font-bold text-slate-800 outline-none cursor-pointer pr-1">
-                        <option value="en" selected>English (EN)</option>
-                        <option value="yue">廣東話 (YUE)</option>
+                        <option value="yue" selected>廣東話 (YUE)</option>
+                        <option value="en">English (EN)</option>
                         <option value="zh">普通话 (ZH)</option>
                         <option value="ja">日本語 (JA)</option>
                         <option value="ru">Русский (RU)</option>
@@ -105,26 +105,26 @@
                     <div class="flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-slate-700">
                         <span class="w-2 h-2 rounded-full bg-brand-500"></span>
                         <span id="remaining-count">6</span>
-                        <span id="lbl-remaining" class="text-slate-500 font-normal hidden lg:inline">left</span>
+                        <span id="lbl-remaining" class="text-slate-500 font-normal hidden lg:inline">待練習</span>
                     </div>
                     <span class="text-slate-300">|</span>
                     <button onclick="toggleMasteredDrawer()" class="flex items-center gap-1 text-xs sm:text-sm font-semibold text-emerald-700 hover:text-emerald-800 transition cursor-pointer" title="View Mastered Words">
                         <i data-lucide="check-circle-2" class="w-3.5 h-3.5 text-emerald-500"></i>
                         <span id="mastered-count">0</span>
-                        <span id="lbl-mastered" class="hidden md:inline">mastered</span>
+                        <span id="lbl-mastered" class="hidden md:inline">已掌握</span>
                     </button>
                 </div>
 
                 <!-- SLP / Manual Scoring Toggle -->
                 <button id="teacher-mode-btn" onclick="toggleTeacherMode()" class="flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-medium border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 transition cursor-pointer" title="Manual Clinician / Teacher Scoring">
                     <i data-lucide="clipboard-check" class="w-4 h-4 text-slate-500"></i>
-                    <span id="lbl-slp-btn" class="hidden xl:inline">SLP Manual Mode</span>
+                    <span id="lbl-slp-btn" class="hidden xl:inline">言語治療師手動評分</span>
                 </button>
 
                 <!-- Reset Button -->
                 <button onclick="resetCurrentDeck()" class="flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-medium bg-slate-100 hover:bg-slate-200/80 text-slate-700 transition cursor-pointer" title="Reset Current Deck">
                     <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
-                    <span id="lbl-reset-btn" class="hidden sm:inline">Reset</span>
+                    <span id="lbl-reset-btn" class="hidden sm:inline">重設</span>
                 </button>
             </div>
         </div>
@@ -145,12 +145,12 @@
             <div class="flex flex-wrap items-center justify-between sm:justify-end gap-2.5 pt-2 xl:pt-0 border-t xl:border-t-0 border-slate-100">
                 <label class="inline-flex items-center gap-2 text-xs sm:text-sm font-medium text-slate-600 cursor-pointer select-none px-2.5 py-1.5 rounded-xl hover:bg-slate-50">
                     <input type="checkbox" id="toggle-ipa" checked onchange="renderBoard()" class="rounded text-brand-600 focus:ring-brand-500 w-4 h-4 cursor-pointer">
-                    <span id="lbl-hints-toggle">IPA & Articulation Tips</span>
+                    <span id="lbl-hints-toggle">粵拼與發音提示</span>
                 </label>
 
                 <button onclick="openCustomModal()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-brand-50 text-brand-700 hover:bg-brand-100 border border-brand-200/70 transition cursor-pointer">
                     <i data-lucide="plus-circle" class="w-4 h-4"></i>
-                    <span id="lbl-add-word-btn">+ Add Word</span>
+                    <span id="lbl-add-word-btn">+ 新增詞卡</span>
                 </button>
             </div>
         </section>
@@ -162,7 +162,7 @@
                     <i data-lucide="lightbulb" class="w-4 h-4"></i>
                 </div>
                 <div>
-                    <span class="text-xs font-bold uppercase tracking-wider text-brand-700 block sm:inline sm:mr-2" id="tip-sound-label">Articulation Cue</span>
+                    <span class="text-xs font-bold uppercase tracking-wider text-brand-700 block sm:inline sm:mr-2" id="tip-sound-label">發音要領</span>
                     <span class="text-sm text-slate-700" id="tip-sound-text"></span>
                 </div>
             </div>
@@ -177,17 +177,17 @@
                 <div class="w-20 h-20 rounded-3xl bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto mb-5 text-4xl shadow-inner">
                     🏆
                 </div>
-                <h2 id="lbl-complete-title" class="font-display font-extrabold text-2xl sm:text-3xl text-slate-900 mb-2">Awesome! Board Cleared!</h2>
+                <h2 id="lbl-complete-title" class="font-display font-extrabold text-2xl sm:text-3xl text-slate-900 mb-2">好叻呀！全部過關！</h2>
                 <p class="text-slate-600 text-sm sm:text-base mb-6">
-                    <span id="lbl-complete-desc">You clearly pronounced every target word in</span> <span id="completed-category-name" class="font-semibold text-slate-800">this deck</span>!
+                    <span id="lbl-complete-desc">你已經清晰讀出呢一組所有目標詞語：</span> <span id="completed-category-name" class="font-semibold text-slate-800">本組詞卡</span>！
                 </p>
                 <div class="flex flex-wrap items-center justify-center gap-3">
                     <button onclick="resetCurrentDeck()" class="px-5 py-2.5 rounded-xl font-semibold text-sm bg-slate-100 hover:bg-slate-200 text-slate-800 transition cursor-pointer inline-flex items-center gap-2">
                         <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
-                        <span id="lbl-repeat-btn">Practice Again</span>
+                        <span id="lbl-repeat-btn">再練一次</span>
                     </button>
                     <button onclick="nextCategory()" class="px-5 py-2.5 rounded-xl font-semibold text-sm bg-brand-600 hover:bg-brand-700 text-white shadow-sm transition cursor-pointer inline-flex items-center gap-2">
-                        <span id="lbl-next-group-btn">Next Sound Deck</span>
+                        <span id="lbl-next-group-btn">下一組練習</span>
                         <i data-lucide="arrow-right" class="w-4 h-4"></i>
                     </button>
                 </div>
@@ -204,8 +204,8 @@
                     <i data-lucide="award" class="w-5 h-5"></i>
                 </div>
                 <div>
-                    <h2 id="lbl-drawer-title" class="font-display font-bold text-lg text-slate-900">Mastered Words</h2>
-                    <p id="lbl-drawer-sub" class="text-xs text-slate-500">Words clearly pronounced and cleared from the board</p>
+                    <h2 id="lbl-drawer-title" class="font-display font-bold text-lg text-slate-900">已掌握詞庫</h2>
+                    <p id="lbl-drawer-sub" class="text-xs text-slate-500">發音準確並已從練習板消除嘅詞語</p>
                 </div>
             </div>
             <button onclick="toggleMasteredDrawer()" class="p-2 rounded-xl text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition cursor-pointer" aria-label="Close">
@@ -216,8 +216,8 @@
         <div id="mastered-list" class="flex-1 overflow-y-auto p-5 space-y-2.5"></div>
 
         <div class="p-4 border-t border-slate-100 bg-slate-50 flex items-center justify-between">
-            <span id="lbl-drawer-hint" class="text-xs text-slate-500">Click Restore to return any word to the board</span>
-            <button id="lbl-restore-all" onclick="resetCurrentDeck(); toggleMasteredDrawer();" class="text-xs font-semibold text-brand-600 hover:text-brand-700 cursor-pointer">Restore All</button>
+            <span id="lbl-drawer-hint" class="text-xs text-slate-500">撳「放回」可以將詞卡重新放返上練習板</span>
+            <button id="lbl-restore-all" onclick="resetCurrentDeck(); toggleMasteredDrawer();" class="text-xs font-semibold text-brand-600 hover:text-brand-700 cursor-pointer">全部放回</button>
         </div>
     </aside>
 
@@ -229,7 +229,7 @@
                     <div class="w-9 h-9 rounded-xl bg-brand-100 text-brand-600 flex items-center justify-center">
                         <i data-lucide="plus" class="w-5 h-5"></i>
                     </div>
-                    <h3 id="lbl-modal-title" class="font-display font-bold text-lg text-slate-900">Add Custom Practice Word</h3>
+                    <h3 id="lbl-modal-title" class="font-display font-bold text-lg text-slate-900">新增自訂練習詞卡</h3>
                 </div>
                 <button onclick="closeCustomModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100 cursor-pointer">
                     <i data-lucide="x" class="w-5 h-5"></i>
@@ -239,34 +239,34 @@
             <form id="custom-word-form" onsubmit="handleAddCustomWord(event)" class="space-y-4">
                 <div class="grid grid-cols-3 gap-3">
                     <div class="col-span-2">
-                        <label id="lbl-modal-word" for="custom-word-input" class="block text-xs font-semibold text-slate-600 mb-1.5">Target Word *</label>
-                        <input type="text" id="custom-word-input" required maxlength="24" placeholder="crocodile" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-brand-500 focus:ring-2 focus:ring-brand-200 outline-none text-slate-900 font-bold text-base">
+                        <label id="lbl-modal-word" for="custom-word-input" class="block text-xs font-semibold text-slate-600 mb-1.5">目標字詞 *</label>
+                        <input type="text" id="custom-word-input" required maxlength="24" placeholder="例如：蛋糕" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-brand-500 focus:ring-2 focus:ring-brand-200 outline-none text-slate-900 font-bold text-base">
                     </div>
                     <div class="col-span-1">
-                        <label id="lbl-modal-emoji" for="custom-emoji-input" class="block text-xs font-semibold text-slate-600 mb-1.5">Icon</label>
-                        <input type="text" id="custom-emoji-input" maxlength="4" placeholder="🐊" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-brand-500 focus:ring-2 focus:ring-brand-200 outline-none text-center text-lg">
+                        <label id="lbl-modal-emoji" for="custom-emoji-input" class="block text-xs font-semibold text-slate-600 mb-1.5">圖示</label>
+                        <input type="text" id="custom-emoji-input" maxlength="4" placeholder="🎂" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-brand-500 focus:ring-2 focus:ring-brand-200 outline-none text-center text-lg">
                     </div>
                 </div>
 
                 <div class="grid grid-cols-2 gap-3">
                     <div>
-                        <label id="lbl-modal-reading" for="custom-ipa-input" class="block text-xs font-semibold text-slate-600 mb-1.5">IPA / Phonetic Hint</label>
-                        <input type="text" id="custom-ipa-input" maxlength="32" placeholder="/ˈkrɒk.ə.daɪl/" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-brand-500 focus:ring-2 focus:ring-brand-200 outline-none text-slate-700 text-sm">
+                        <label id="lbl-modal-reading" for="custom-ipa-input" class="block text-xs font-semibold text-slate-600 mb-1.5">粵拼 / 音標</label>
+                        <input type="text" id="custom-ipa-input" maxlength="32" placeholder="daan6 gou1" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-brand-500 focus:ring-2 focus:ring-brand-200 outline-none text-slate-700 text-sm">
                     </div>
                     <div>
-                        <label id="lbl-modal-en" for="custom-en-input" class="block text-xs font-semibold text-slate-600 mb-1.5">Category / Note</label>
-                        <input type="text" id="custom-en-input" maxlength="32" placeholder="/kr/ cluster" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-brand-500 focus:ring-2 focus:ring-brand-200 outline-none text-slate-700 text-sm">
+                        <label id="lbl-modal-en" for="custom-en-input" class="block text-xs font-semibold text-slate-600 mb-1.5">音韻類別 / 備註</label>
+                        <input type="text" id="custom-en-input" maxlength="32" placeholder="舌根音 /g/" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-brand-500 focus:ring-2 focus:ring-brand-200 outline-none text-slate-700 text-sm">
                     </div>
                 </div>
 
                 <div>
-                    <label id="lbl-modal-tip" for="custom-tip-input" class="block text-xs font-semibold text-slate-600 mb-1.5">Articulation Tip</label>
-                    <input type="text" id="custom-tip-input" maxlength="100" placeholder="Blend /k/ and /r/ smoothly without adding an extra vowel" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-brand-500 focus:ring-2 focus:ring-brand-200 outline-none text-slate-700 text-sm">
+                    <label id="lbl-modal-tip" for="custom-tip-input" class="block text-xs font-semibold text-slate-600 mb-1.5">發音貼士</label>
+                    <input type="text" id="custom-tip-input" maxlength="100" placeholder="舌尖放低，用舌根貼住軟顎發出「高」音" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-brand-500 focus:ring-2 focus:ring-brand-200 outline-none text-slate-700 text-sm">
                 </div>
 
                 <div class="pt-2 flex items-center justify-end gap-2.5">
-                    <button id="lbl-modal-cancel" type="button" onclick="closeCustomModal()" class="px-4 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100 transition cursor-pointer">Cancel</button>
-                    <button id="lbl-modal-submit" type="submit" class="px-5 py-2.5 rounded-xl text-sm font-semibold bg-brand-600 hover:bg-brand-700 text-white shadow-sm transition cursor-pointer">Add to Board</button>
+                    <button id="lbl-modal-cancel" type="button" onclick="closeCustomModal()" class="px-4 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100 transition cursor-pointer">取消</button>
+                    <button id="lbl-modal-submit" type="submit" class="px-5 py-2.5 rounded-xl text-sm font-semibold bg-brand-600 hover:bg-brand-700 text-white shadow-sm transition cursor-pointer">加入練習板</button>
                 </div>
             </form>
         </div>
@@ -280,6 +280,109 @@
         // 1. MULTI-LANGUAGE CURRICULUM & UI LOCALES
         // ==========================================
         const LANGUAGES = {
+            yue: {
+                name: '廣東話',
+                geminiLangName: 'Cantonese (Hong Kong)',
+                bcp47: 'zh-HK',
+                voiceName: 'Puck',
+                ui: {
+                    subtitle: '大聲讀出字詞 — 發音清晰準確，卡片就會自動消除',
+                    remaining: '待練習',
+                    mastered: '已掌握',
+                    slpBtn: '言語治療師手動評分',
+                    resetBtn: '重設',
+                    hintsToggle: '粵拼與發音提示',
+                    addWordBtn: '+ 新增詞卡',
+                    articulationBadge: '發音要領',
+                    tipPrefix: '貼士：',
+                    defaultPrompt: '先撳「聽示範」聽讀音，再撳「跟讀檢測」大聲讀出詞語。',
+                    listenBtn: '聽示範',
+                    slowBtn: '慢速',
+                    speakBtn: '跟讀檢測',
+                    recordingBtn: '聆聽中...',
+                    analyzingBtn: '分析中...',
+                    heardPrefix: '聽到：',
+                    retryBadge: '保留再試',
+                    matchBadge: '好準確！ +1',
+                    slpLabel: '治療師手動判定：',
+                    slpRetry: '保留 ✗',
+                    slpPass: '消除 ✓',
+                    completeTitle: '好叻呀！全部過關！',
+                    completeDesc: '你已經清晰讀出呢一組所有目標詞語：',
+                    repeatBtn: '再練一次',
+                    nextGroupBtn: '下一組練習',
+                    drawerTitle: '已掌握詞庫',
+                    drawerSub: '發音準確並已從練習板消除嘅詞語',
+                    drawerHint: '撳「放回」可以將詞卡重新放返上練習板',
+                    restoreAll: '全部放回',
+                    restoreBtn: '放回',
+                    masteredTag: '發音過關 ✓',
+                    emptyMasteredTitle: '仲未有已掌握嘅詞語',
+                    emptyMasteredDesc: '清晰讀出練習板上嘅詞語，卡片就會自動收錄喺度！',
+                    emptyCustomTitle: '暫時未有自訂詞卡',
+                    emptyCustomDesc: '可以加入針對學生／小朋友構音目標嘅廣東話詞語。',
+                    modalTitle: '新增自訂練習詞卡',
+                    modalWord: '目標字詞 *',
+                    modalEmoji: '圖示',
+                    modalReading: '粵拼 (Jyutping)',
+                    modalEn: '音韻類別 / 備註',
+                    modalTip: '發音貼士',
+                    modalCancel: '取消',
+                    modalSubmit: '加入練習板',
+                    defaultCustomTip: '先聽清楚示範讀音，留意聲母同聲調變化。',
+                    micDenied: '咪高峰權限被拒絕，請喺瀏覽器允許咪高峰，或開啟右上角「言語治療師手動評分」。',
+                    noSpeech: '聽唔到聲音 — 請撳「跟讀檢測」並靠近咪高峰大聲讀出。',
+                    unsupportedSpeech: '此瀏覽器暫不支援自動語音辨識，建議改用 Chrome / Edge 或開啟「言語治療師手動評分」。',
+                    retryHint: '未完全吻合，請參考發音貼士再試一次，或用右上角手動評分。'
+                },
+                curriculum: [
+                    {
+                        id: 'yue-velar',
+                        label: '舌根音 (g/k vs d/t)',
+                        tip: '發 g / k 音時，舌尖要放鬆放喺下門牙後面，用舌根（舌頭後方）向上頂住軟顎阻住氣流再放開，避免變成 d / t（例如將「哥哥」讀成「多多」）。',
+                        words: [
+                            { id: 'yue-v1', word: '哥哥', reading: 'go1 go1', en: '舌根音 g-', aliases: ['歌歌', '高高'], emoji: '👦', tip: '舌尖唔好頂上顎，用舌根發「哥 (go1)」音，保持第一聲高平調。', mastered: false, attempts: 0, lastHeard: null, feedbackNote: null, status: 'idle' },
+                            { id: 'yue-v2', word: '蛋糕', reading: 'daan6 gou1', en: 'd- 與 g- 對比', aliases: ['但高', '蛋高'], emoji: '🎂', tip: '「蛋 (daan6)」用舌尖頂上齒齦，「糕 (gou1)」轉用舌根發音，留意前後舌位轉換。', mastered: false, attempts: 0, lastHeard: null, feedbackNote: null, status: 'idle' },
+                            { id: 'yue-v3', word: '曲奇', reading: 'kuk1 kei4', en: '送氣舌根音 k-', aliases: ['哭奇', '曲期'], emoji: '🍪', tip: '兩個字都係送氣舌根音 k-，發音時手心放喺嘴前會感覺到明顯氣流噴出。', mastered: false, attempts: 0, lastHeard: null, feedbackNote: null, status: 'idle' },
+                            { id: 'yue-v4', word: '烏龜', reading: 'wu1 gwai1', en: '圓唇舌根音 gw-', aliases: ['烏歸', '污龜'], emoji: '🐢', tip: '「龜 (gwai1)」要同時圓唇同用舌根發音，避免簡化成「歸」或「威」。', mastered: false, attempts: 0, lastHeard: null, feedbackNote: null, status: 'idle' },
+                            { id: 'yue-v5', word: '蘋果', reading: 'ping4 gwo2', en: '圓唇舌根音 gw-', aliases: ['平果', '評果'], emoji: '🍎', tip: '「果 (gwo2)」係圓唇舌根音，嘴唇先微微向前嘟圓再發舌根音。', mastered: false, attempts: 0, lastHeard: null, feedbackNote: null, status: 'idle' },
+                            { id: 'yue-v6', word: '長裙', reading: 'coeng4 kwan4', en: '送氣圓唇 kw-', aliases: ['長群', '場裙'], emoji: '👗', tip: '「裙 (kwan4)」結合送氣同圓唇舌根音，用力送氣讀出。', mastered: false, attempts: 0, lastHeard: null, feedbackNote: null, status: 'idle' }
+                        ]
+                    },
+                    {
+                        id: 'yue-aspiration',
+                        label: '送氣音與擦音 (p/t/c/s)',
+                        tip: '送氣音（p, t, k, c）要儲氣再用力噴出；擦音（s）要將舌尖放喺上下門牙後面，讓氣流由中間窄縫穩定吹出。',
+                        words: [
+                            { id: 'yue-a1', word: '泡泡', reading: 'pou5 pou5', en: '雙唇送氣音 p-', aliases: ['抱抱', '鋪鋪'], emoji: '🫧', tip: '雙唇緊閉儲氣再用力爆破送氣讀「泡 (pou5)」，唔好讀成唔送氣嘅「抱 (bou6)」。', mastered: false, attempts: 0, lastHeard: null, feedbackNote: null, status: 'idle' },
+                            { id: 'yue-a2', word: '太陽', reading: 'taai3 joeng4', en: '舌尖送氣音 t-', aliases: ['太洋', '態陽'], emoji: '☀️', tip: '舌尖頂住上齒齦再送氣爆破讀「太 (taai3)」，避免讀成「大 (daai6)」。', mastered: false, attempts: 0, lastHeard: null, feedbackNote: null, status: 'idle' },
+                            { id: 'yue-a3', word: '西瓜', reading: 'sai1 gwaa1', en: '擦音 s- 與 gw-', aliases: ['西瓜', '犀瓜'], emoji: '🍉', tip: '「西 (sai1)」牙齒輕合、舌尖唔伸出牙縫，發出清晰「嘶」聲再接「瓜」。', mastered: false, attempts: 0, lastHeard: null, feedbackNote: null, status: 'idle' },
+                            { id: 'yue-a4', word: '車車', reading: 'ce1 ce1', en: '送氣塞擦音 c-', aliases: ['遮遮', '些些'], emoji: '🚗', tip: '「車 (ce1)」要先阻氣再送氣摩擦，避免讀成唔送氣嘅「遮 (ze1)」。', mastered: false, attempts: 0, lastHeard: null, feedbackNote: null, status: 'idle' },
+                            { id: 'yue-a5', word: '獅子', reading: 'si1 zi2', en: 's- 與 z- 對比', aliases: ['私子', '詩子', '思子'], emoji: '🦁', tip: '「獅 (si1)」係持續吹氣擦音，「子 (zi2)」係短促塞擦音，留意兩者分別。', mastered: false, attempts: 0, lastHeard: null, feedbackNote: null, status: 'idle' },
+                            { id: 'yue-a6', word: '星星', reading: 'sing1 sing1', en: '擦音 s- 與後鼻韻', aliases: ['升升', '聲聲'], emoji: '⭐', tip: '保持舌尖喺門牙後面吹出「星 (sing1)」，韻尾用舌根頂軟顎收鼻音。', mastered: false, attempts: 0, lastHeard: null, feedbackNote: null, status: 'idle' }
+                        ]
+                    },
+                    {
+                        id: 'yue-lazy',
+                        label: '正音練習 (n/l 與 ng-)',
+                        tip: '鼻音 n- 舌尖緊貼上齒齦、氣流經鼻腔出來；邊音 l- 氣流由舌頭兩側流出；ng- 聲母要用舌根貼軟顎發出輕微鼻音起頭。',
+                        words: [
+                            { id: 'yue-l1', word: '牛奶', reading: 'ngau4 naai5', en: 'ng- 與鼻音 n-', aliases: ['牛乃', '偶奶'], emoji: '🥛', tip: '「牛 (ngau4)」以舌根鼻音 ng- 起頭，「奶 (naai5)」用舌尖鼻音 n-，唔好讀成「賴」。', mastered: false, attempts: 0, lastHeard: null, feedbackNote: null, status: 'idle' },
+                            { id: 'yue-l2', word: '藍色', reading: 'laam4 sik1', en: '邊音 l-', aliases: ['南色', '籃色'], emoji: '🔵', tip: '「藍 (laam4)」係邊音 l-，舌尖輕彈上齒齦，氣流走舌邊，韻尾雙唇閉合。', mastered: false, attempts: 0, lastHeard: null, feedbackNote: null, status: 'idle' },
+                            { id: 'yue-l3', word: '檸檬', reading: 'ning4 mung1', en: '鼻音 n- 練習', aliases: ['凝蒙', '寧蒙'], emoji: '🍋', tip: '「檸 (ning4)」聲母同韻尾都係鼻音，發音時鼻翼會有輕微震動感。', mastered: false, attempts: 0, lastHeard: null, feedbackNote: null, status: 'idle' },
+                            { id: 'yue-l4', word: '鱷魚', reading: 'ngok6 jyu4', en: 'ng- 聲母練習', aliases: ['岳魚', '愕魚', '惡魚'], emoji: '🐊', tip: '「鱷 (ngok6)」唔好漏咗前面嘅 ng- 鼻音，舌根先貼軟顎再讀出。', mastered: false, attempts: 0, lastHeard: null, feedbackNote: null, status: 'idle' },
+                            { id: 'yue-l5', word: '辣椒', reading: 'laat6 ziu1', en: '邊音 l- 與入聲', aliases: ['辣焦', '納焦'], emoji: '🌶️', tip: '「辣 (laat6)」係邊音 l- 開頭，韻尾舌尖頂住上齒齦乾淨收尾。', mastered: false, attempts: 0, lastHeard: null, feedbackNote: null, status: 'idle' },
+                            { id: 'yue-l6', word: '我愛你', reading: 'ngo5 oi3 nei5', en: 'ng- / 零聲母 / n-', aliases: ['我愛妳', '餓愛你'], emoji: '❤️', tip: '「我 (ngo5)」帶 ng- 聲母，「愛 (oi3)」直接開口，「你 (nei5)」用鼻音 n-（唔好讀成「李」）。', mastered: false, attempts: 0, lastHeard: null, feedbackNote: null, status: 'idle' }
+                        ]
+                    },
+                    {
+                        id: 'custom',
+                        label: '自訂詞卡',
+                        tip: '由言語治療師、老師或家長按個別訓練需要加入嘅廣東話目標詞卡。',
+                        words: []
+                    }
+                ]
+            },
             en: {
                 name: 'English',
                 geminiLangName: 'English',
@@ -329,7 +432,11 @@
                     modalTip: 'Articulation Tip',
                     modalCancel: 'Cancel',
                     modalSubmit: 'Add to Board',
-                    defaultCustomTip: 'Listen carefully to the syllables, then repeat clearly.'
+                    defaultCustomTip: 'Listen carefully to the syllables, then repeat clearly.',
+                    micDenied: 'Microphone permission denied. Please allow mic access or use SLP Manual Mode.',
+                    noSpeech: 'No speech detected — tap Speak and say the word clearly.',
+                    unsupportedSpeech: 'Speech recognition is unavailable in this browser. Try Chrome/Edge or SLP Manual Mode.',
+                    retryHint: 'Not quite a match yet — check the articulation tip and try again.'
                 },
                 curriculum: [
                     {
@@ -392,105 +499,6 @@
                     }
                 ]
             },
-            yue: {
-                name: '廣東話',
-                geminiLangName: 'Hong Kong Cantonese (Jyutping)',
-                bcp47: 'zh-HK',
-                voiceName: 'Aoede',
-                ui: {
-                    subtitle: '大聲讀出詞語 — 發音清晰準確，詞卡就會自動消失',
-                    remaining: '待練習',
-                    mastered: '已掌握',
-                    slpBtn: '言語治療師手動評分',
-                    resetBtn: '重設',
-                    hintsToggle: '粵拼與發音提示',
-                    addWordBtn: '+ 新增詞卡',
-                    articulationBadge: '發音要領',
-                    tipPrefix: '貼士：',
-                    defaultPrompt: '先撳「聽示範」聽標準廣東話，再撳「跟讀檢測」大聲讀出。',
-                    listenBtn: '聽示範',
-                    slowBtn: '慢速',
-                    speakBtn: '跟讀檢測',
-                    recordingBtn: '聆聽中...',
-                    analyzingBtn: '辨識中...',
-                    heardPrefix: '聽到：',
-                    retryBadge: '保留再試',
-                    matchBadge: '好準確！ +1',
-                    slpLabel: '治療師手動評分：',
-                    slpRetry: '保留 ✗',
-                    slpPass: '消除 ✓',
-                    completeTitle: '好叻呀！全部過關！',
-                    completeDesc: '你已經清晰準確咁讀出呢一組所有詞語：',
-                    repeatBtn: '再練一次',
-                    nextGroupBtn: '下一組練習',
-                    drawerTitle: '已掌握詞庫 (Mastered)',
-                    drawerSub: '發音準確並由練習板消除嘅廣東話詞語',
-                    drawerHint: '撳「還原」可以將詞卡放返上練習板再練',
-                    restoreAll: '全部還原',
-                    restoreBtn: '還原',
-                    masteredTag: '發音清晰 ✓',
-                    emptyMasteredTitle: '暫時未有已掌握嘅詞語',
-                    emptyMasteredDesc: '喺練習板準確讀出詞語，詞卡就會自動收藏喺度！',
-                    emptyCustomTitle: '暫時未有自訂詞卡',
-                    emptyCustomDesc: '家長、老師或言語治療師可以新增專屬廣東話練習詞語。',
-                    modalTitle: '新增自訂廣東話詞卡',
-                    modalWord: '目標詞語 *',
-                    modalEmoji: '圖示',
-                    modalReading: '粵拼 (Jyutping)',
-                    modalEn: '英文意思 / 備註',
-                    modalTip: '發音貼士',
-                    modalCancel: '取消',
-                    modalSubmit: '加入練習板',
-                    defaultCustomTip: '先聽清楚示範讀音同聲調，再慢慢清晰讀出每個音節。'
-                },
-                curriculum: [
-                    {
-                        id: 'yue-velar',
-                        label: '舌根音 (g/k vs d/t)',
-                        tip: '發舌根音（g / k / gw / kw）時，舌尖要放低喺下齒背，舌根向後頂住軟顎爆發，避免前置成 d / t！',
-                        words: [
-                            { id: 'yue-v1', word: '哥哥', reading: 'go1 go1', en: 'older brother', emoji: '👦', tip: '舌尖放低，用舌根發「go1」，保持第一聲高平調，唔好讀成「do1 do1」。', mastered: false, attempts: 0, lastHeard: null, feedbackNote: null, status: 'idle' },
-                            { id: 'yue-v2', word: '蛋糕', reading: 'daan6 gou1', en: 'cake', emoji: '🎂', tip: '前字「蛋 (daan6)」舌尖頂上齒齦，後字「糕 (gou1)」轉用舌根發音。', mastered: false, attempts: 0, lastHeard: null, feedbackNote: null, status: 'idle' },
-                            { id: 'yue-v3', word: '曲奇', reading: 'kuk1 kei4', en: 'cookie', emoji: '🍪', tip: '兩個字都係送氣舌根音 (k)，舌根向後頂住軟顎再大力送氣。', mastered: false, attempts: 0, lastHeard: null, feedbackNote: null, status: 'idle' },
-                            { id: 'yue-v4', word: '烏龜', reading: 'wu1 gwai1', en: 'turtle', emoji: '🐢', tip: '「龜 (gwai1)」係圓唇舌根音，舌根頂軟顎同時雙唇稍微收圓。', mastered: false, attempts: 0, lastHeard: null, feedbackNote: null, status: 'idle' },
-                            { id: 'yue-v5', word: '蘋果', reading: 'ping4 gwo2', en: 'apple', emoji: '🍎', tip: '「果 (gwo2)」舌根要向後發力並圓唇，聲調由低向高上揚（第二聲）。', mastered: false, attempts: 0, lastHeard: null, feedbackNote: null, status: 'idle' },
-                            { id: 'yue-v6', word: '長裙', reading: 'coeng4 kwan4', en: 'long skirt', emoji: '👗', tip: '「裙 (kwan4)」係送氣圓唇舌根音，舌根向後並送出一口氣。', mastered: false, attempts: 0, lastHeard: null, feedbackNote: null, status: 'idle' }
-                        ]
-                    },
-                    {
-                        id: 'yue-asp-sib',
-                        label: '送氣音與擦音 (p/t/c/s)',
-                        tip: '送氣音（p / t / k / c）發音時要感覺有強氣流衝出；擦音（s）舌尖靠近上齒齦，氣流由中間細縫吹出。',
-                        words: [
-                            { id: 'yue-s1', word: '泡泡', reading: 'pou5 pou5', en: 'bubbles', emoji: '🫧', tip: '雙唇緊閉再張開送氣發「pou5」，可用紙巾放嘴前感受氣流吹動。', mastered: false, attempts: 0, lastHeard: null, feedbackNote: null, status: 'idle' },
-                            { id: 'yue-s2', word: '太陽', reading: 'taai3 joeng4', en: 'sun', emoji: '☀️', tip: '「太 (taai3)」舌尖頂上齒齦並明顯送氣，唔好讀成唔送氣嘅「daai3」。', mastered: false, attempts: 0, lastHeard: null, feedbackNote: null, status: 'idle' },
-                            { id: 'yue-s3', word: '西瓜', reading: 'sai1 gwaa1', en: 'watermelon', emoji: '🍉', tip: '「西 (sai1)」牙齒輕合、舌尖放齒背吹出細長氣流，切勿伸舌頭。', mastered: false, attempts: 0, lastHeard: null, feedbackNote: null, status: 'idle' },
-                            { id: 'yue-s4', word: '車車', reading: 'ce1 ce1', en: 'car', emoji: '🚗', tip: '「車 (ce1)」係送氣塞擦音，舌尖先頂住齒齦再放鬆送氣。', mastered: false, attempts: 0, lastHeard: null, feedbackNote: null, status: 'idle' },
-                            { id: 'yue-s5', word: '獅子', reading: 'si1 zi2', en: 'lion', emoji: '🦁', tip: '「獅 (si1)」係持續擦音，「子 (zi2)」係短促唔送氣塞擦音，分清楚兩種氣流。', mastered: false, attempts: 0, lastHeard: null, feedbackNote: null, status: 'idle' },
-                            { id: 'yue-s6', word: '星星', reading: 'sing1 sing1', en: 'star', emoji: '⭐', tip: '保持清晰嘅「s」擦音開頭，結尾「-ng」鼻韻母要收穩。', mastered: false, attempts: 0, lastHeard: null, feedbackNote: null, status: 'idle' }
-                        ]
-                    },
-                    {
-                        id: 'yue-lazy',
-                        label: '正音練習 (n/l 與 ng-)',
-                        tip: '改善香港常見懶音：鼻音（n）舌尖頂上齒齦並經鼻腔出氣；邊音（l）氣流由舌頭兩側流出；舌根鼻音（ng-）唔好省略！',
-                        words: [
-                            { id: 'yue-l1', word: '牛奶', reading: 'ngau4 naai5', en: 'milk', emoji: '🥛', tip: '「牛 (ngau4)」保留舌根鼻音 ng-，「奶 (naai5)」用鼻音 n-，唔好讀成「au4 laai5」。', mastered: false, attempts: 0, lastHeard: null, feedbackNote: null, status: 'idle' },
-                            { id: 'yue-l2', word: '藍色', reading: 'laam4 sik1', en: 'blue', emoji: '🔵', tip: '「藍 (laam4)」係邊音 l-，舌尖輕彈上齒齦、氣流走舌邊，雙唇收合收尾。', mastered: false, attempts: 0, lastHeard: null, feedbackNote: null, status: 'idle' },
-                            { id: 'yue-l3', word: '檸檬', reading: 'ning4 mung1', en: 'lemon', emoji: '🍋', tip: '「檸 (ning4)」開頭係純鼻音 n-，感受鼻樑微微震動，避免讀成「ling4」。', mastered: false, attempts: 0, lastHeard: null, feedbackNote: null, status: 'idle' },
-                            { id: 'yue-l4', word: '鱷魚', reading: 'ngok6 jyu4', en: 'crocodile', emoji: '🐊', tip: '「鱷 (ngok6)」舌根先頂住軟顎發出 ng- 鼻音，再張口讀「ok6」。', mastered: false, attempts: 0, lastHeard: null, feedbackNote: null, status: 'idle' },
-                            { id: 'yue-l5', word: '辣椒', reading: 'laat6 ziu1', en: 'chili pepper', emoji: '🌶️', tip: '「辣 (laat6)」邊音 l- 開頭，結尾入聲「-t」舌尖要頂實上齒齦煞停。', mastered: false, attempts: 0, lastHeard: null, feedbackNote: null, status: 'idle' },
-                            { id: 'yue-l6', word: '我愛你', reading: 'ngo5 oi3 nei5', en: 'I love you', emoji: '❤️', tip: '「我 (ngo5)」要讀出 ng- 聲母，「你 (nei5)」要讀出 n- 鼻音，字正腔圓！', mastered: false, attempts: 0, lastHeard: null, feedbackNote: null, status: 'idle' }
-                        ]
-                    },
-                    {
-                        id: 'custom',
-                        label: '自訂詞卡',
-                        tip: '由家長、老師或言語治療師自訂嘅香港廣東話練習詞表。',
-                        words: []
-                    }
-                ]
-            },
             zh: {
                 name: '普通话',
                 geminiLangName: 'Mandarin Chinese',
@@ -540,7 +548,11 @@
                     modalTip: '发音要领提示',
                     modalCancel: '取消',
                     modalSubmit: '添加到练习板',
-                    defaultCustomTip: '先听标准示范音，注意声调与舌位变化。'
+                    defaultCustomTip: '先听标准示范音，注意声调与舌位变化。',
+                    micDenied: '麦克风权限被拒绝，请在浏览器允许麦克风，或开启右上角“老师手动评分”。',
+                    noSpeech: '未检测到声音 — 请点击“跟读检测”并靠近麦克风大声朗读。',
+                    unsupportedSpeech: '当前浏览器不支持语音识别，建议使用 Chrome / Edge 或开启“老师手动评分”。',
+                    retryHint: '发音尚未完全匹配，请参考发音提示再试一次。'
                 },
                 curriculum: [
                     {
@@ -548,12 +560,12 @@
                         label: '平翘舌音 (z/zh, s/sh)',
                         tip: '平舌音 (z/c/s) 舌尖平伸抵住上齿背；翘舌音 (zh/ch/sh/r) 舌尖上翘靠近硬腭前部。',
                         words: [
-                            { id: 'zh-r1', word: '狮子', reading: 'shī zi', en: 'lion', emoji: '🦁', tip: '“狮 (shī)”舌尖上翘发翘舌音，声调保持高平第一声。', mastered: false, attempts: 0, lastHeard: null, feedbackNote: null, status: 'idle' },
-                            { id: 'zh-r2', word: '蜘蛛', reading: 'zhī zhū', en: 'spider', emoji: '🕷️', tip: '两个字都是翘舌音 (zh)，舌尖上翘不卷曲。', mastered: false, attempts: 0, lastHeard: null, feedbackNote: null, status: 'idle' },
-                            { id: 'zh-r3', word: '草莓', reading: 'cǎo méi', en: 'strawberry', emoji: '🍓', tip: '“草 (cǎo)”是平舌送气音，舌尖平伸抵住齿背并送气。', mastered: false, attempts: 0, lastHeard: null, feedbackNote: null, status: 'idle' },
-                            { id: 'zh-r4', word: '兔子', reading: 'tù zi', en: 'rabbit', emoji: '🐰', tip: '“子 (zi)”读轻声平舌，舌尖轻触齿背。', mastered: false, attempts: 0, lastHeard: null, feedbackNote: null, status: 'idle' },
-                            { id: 'zh-r5', word: '尺子', reading: 'chǐ zi', en: 'ruler', emoji: '📏', tip: '先翘舌送气读“尺 (chǐ)”，再平舌轻声读“子 (zi)”。', mastered: false, attempts: 0, lastHeard: null, feedbackNote: null, status: 'idle' },
-                            { id: 'zh-r6', word: '十四', reading: 'shí sì', en: 'fourteen', emoji: '🔢', tip: '“十 (shí)”翘舌第二声，“四 (sì)”平舌第四声，切勿混淆。', mastered: false, attempts: 0, lastHeard: null, feedbackNote: null, status: 'idle' }
+                            { id: 'zh-r1', word: '狮子', reading: 'shī zi', en: 'lion', aliases: ['私子', '师子'], emoji: '🦁', tip: '“狮 (shī)”舌尖上翘发翘舌音，声调保持高平第一声。', mastered: false, attempts: 0, lastHeard: null, feedbackNote: null, status: 'idle' },
+                            { id: 'zh-r2', word: '蜘蛛', reading: 'zhī zhū', en: 'spider', aliases: ['知猪', '之珠'], emoji: '🕷️', tip: '两个字都是翘舌音 (zh)，舌尖上翘不卷曲。', mastered: false, attempts: 0, lastHeard: null, feedbackNote: null, status: 'idle' },
+                            { id: 'zh-r3', word: '草莓', reading: 'cǎo méi', en: 'strawberry', aliases: ['草霉'], emoji: '🍓', tip: '“草 (cǎo)”是平舌送气音，舌尖平伸抵住齿背并送气。', mastered: false, attempts: 0, lastHeard: null, feedbackNote: null, status: 'idle' },
+                            { id: 'zh-r4', word: '兔子', reading: 'tù zi', en: 'rabbit', aliases: ['吐子'], emoji: '🐰', tip: '“子 (zi)”读轻声平舌，舌尖轻触齿背。', mastered: false, attempts: 0, lastHeard: null, feedbackNote: null, status: 'idle' },
+                            { id: 'zh-r5', word: '尺子', reading: 'chǐ zi', en: 'ruler', aliases: ['齿子'], emoji: '📏', tip: '先翘舌送气读“尺 (chǐ)”，再平舌轻声读“子 (zi)”。', mastered: false, attempts: 0, lastHeard: null, feedbackNote: null, status: 'idle' },
+                            { id: 'zh-r6', word: '十四', reading: 'shí sì', en: 'fourteen', aliases: ['14', '实四'], emoji: '🔢', tip: '“十 (shí)”翘舌第二声，“四 (sì)”平舌第四声，切勿混淆。', mastered: false, attempts: 0, lastHeard: null, feedbackNote: null, status: 'idle' }
                         ]
                     },
                     {
@@ -626,7 +638,11 @@
                     modalTip: '発音のヒント',
                     modalCancel: 'キャンセル',
                     modalSubmit: 'ボードに追加',
-                    defaultCustomTip: 'お手本をよく聞いて、一音ずつはっきり発音しましょう。'
+                    defaultCustomTip: 'お手本をよく聞いて、一音ずつはっきり発音しましょう。',
+                    micDenied: 'マイクの権限が拒否されました。ブラウザの設定を確認するか手動判定をご利用ください。',
+                    noSpeech: '音声が検出されませんでした。もう一度「発音する」を押して話してください。',
+                    unsupportedSpeech: 'このブラウザは音声認識に対応していません。Chrome/Edge または手動判定をご利用ください。',
+                    retryHint: 'もう一度発音のコツを確認して挑戦しましょう。'
                 },
                 curriculum: [
                     {
@@ -634,12 +650,12 @@
                         label: 'ら行 (R-sounds)',
                         tip: '舌先を上の歯ぐきの後ろに軽く弾いて発音します（英語のRのように舌を巻かない）。',
                         words: [
-                            { id: 'ja-r1', word: 'りんご', reading: 'ringo', en: 'apple', emoji: '🍎', tip: '最初の「り」で舌先を上の歯ぐきに軽く弾き、最後は鼻音の「んご」。', mastered: false, attempts: 0, lastHeard: null, feedbackNote: null, status: 'idle' },
-                            { id: 'ja-r2', word: 'らいおん', reading: 'raion', en: 'lion', emoji: '🦁', tip: '「ら」で舌先を軽く弾き、母音「い・お・ん」を4拍ではっきり発音。', mastered: false, attempts: 0, lastHeard: null, feedbackNote: null, status: 'idle' },
-                            { id: 'ja-r3', word: 'くるま', reading: 'kuruma', en: 'car', emoji: '🚗', tip: '真ん中の「る」で舌先を上あごに軽く当てて弾きます。', mastered: false, attempts: 0, lastHeard: null, feedbackNote: null, status: 'idle' },
-                            { id: 'ja-r4', word: 'れもん', reading: 'remon', en: 'lemon', emoji: '🍋', tip: '「れ」の舌先を軽く弾き、「も・ん」まで同じリズムで。', mastered: false, attempts: 0, lastHeard: null, feedbackNote: null, status: 'idle' },
-                            { id: 'ja-r5', word: 'ろぼっと', reading: 'robotto', en: 'robot', emoji: '🤖', tip: '「ろ」の弾き音と、小さな「っ」（1拍ためる）を意識しましょう。', mastered: false, attempts: 0, lastHeard: null, feedbackNote: null, status: 'idle' },
-                            { id: 'ja-r6', word: 'らくだ', reading: 'rakuda', en: 'camel', emoji: '🐪', tip: '「ら・く・だ」の3拍を明瞭に区切って発音します。', mastered: false, attempts: 0, lastHeard: null, feedbackNote: null, status: 'idle' }
+                            { id: 'ja-r1', word: 'りんご', reading: 'ringo', en: 'apple', aliases: ['リンゴ', '林檎'], emoji: '🍎', tip: '最初の「り」で舌先を上の歯ぐきに軽く弾き、最後は鼻音の「んご」。', mastered: false, attempts: 0, lastHeard: null, feedbackNote: null, status: 'idle' },
+                            { id: 'ja-r2', word: 'らいおん', reading: 'raion', en: 'lion', aliases: ['ライオン'], emoji: '🦁', tip: '「ら」で舌先を軽く弾き、母音「い・お・ん」を4拍ではっきり発音。', mastered: false, attempts: 0, lastHeard: null, feedbackNote: null, status: 'idle' },
+                            { id: 'ja-r3', word: 'くるま', reading: 'kuruma', en: 'car', aliases: ['クルマ', '車'], emoji: '🚗', tip: '真ん中の「る」で舌先を上あごに軽く当てて弾きます。', mastered: false, attempts: 0, lastHeard: null, feedbackNote: null, status: 'idle' },
+                            { id: 'ja-r4', word: 'れもん', reading: 'remon', en: 'lemon', aliases: ['レモン'], emoji: '🍋', tip: '「れ」の舌先を軽く弾き、「も・ん」まで同じリズムで。', mastered: false, attempts: 0, lastHeard: null, feedbackNote: null, status: 'idle' },
+                            { id: 'ja-r5', word: 'ろぼっと', reading: 'robotto', en: 'robot', aliases: ['ロボット'], emoji: '🤖', tip: '「ろ」の弾き音と、小さな「っ」（1拍ためる）を意識しましょう。', mastered: false, attempts: 0, lastHeard: null, feedbackNote: null, status: 'idle' },
+                            { id: 'ja-r6', word: 'らくだ', reading: 'rakuda', en: 'camel', aliases: ['ラクダ', '駱駝'], emoji: '🐪', tip: '「ら・く・だ」の3拍を明瞭に区切って発音します。', mastered: false, attempts: 0, lastHeard: null, feedbackNote: null, status: 'idle' }
                         ]
                     },
                     {
@@ -647,12 +663,12 @@
                         label: 'さ行・ざ行 (S/Z/Sh)',
                         tip: '舌先を歯ぐきに近づけ、細い隙間から息を出します。「し」と「す」の母音の違いに注意。',
                         words: [
-                            { id: 'ja-s1', word: 'さかな', reading: 'sakana', en: 'fish', emoji: '🐟', tip: '最初の「さ」で歯の隙間から息を出し、はっきり発音します。', mastered: false, attempts: 0, lastHeard: null, feedbackNote: null, status: 'idle' },
-                            { id: 'ja-s2', word: 'すいか', reading: 'suika', en: 'watermelon', emoji: '🍉', tip: '「す」は唇を丸めず横に引いて発音します。', mastered: false, attempts: 0, lastHeard: null, feedbackNote: null, status: 'idle' },
-                            { id: 'ja-s3', word: 'しまうま', reading: 'shimauma', en: 'zebra', emoji: '🦓', tip: '「し」は舌の中央を少し上げて柔らかく発音します。', mastered: false, attempts: 0, lastHeard: null, feedbackNote: null, status: 'idle' },
-                            { id: 'ja-s4', word: 'ぞう', reading: 'zō', en: 'elephant', emoji: '🐘', tip: '有声音の「ぞ」をしっかり響かせ、長音「う」を2拍分伸ばします。', mastered: false, attempts: 0, lastHeard: null, feedbackNote: null, status: 'idle' },
-                            { id: 'ja-s5', word: 'すし', reading: 'sushi', en: 'sushi', emoji: '🍣', tip: '「す (su)」と「し (shi)」の2つの摩擦音をはっきり区別しましょう。', mastered: false, attempts: 0, lastHeard: null, feedbackNote: null, status: 'idle' },
-                            { id: 'ja-s6', word: 'しんかんせん', reading: 'shinkansen', en: 'bullet train', emoji: '🚅', tip: '「し・ん・か・ん・せ・ん」の6拍を一定のテンポで発音します。', mastered: false, attempts: 0, lastHeard: null, feedbackNote: null, status: 'idle' }
+                            { id: 'ja-s1', word: 'さかな', reading: 'sakana', en: 'fish', aliases: ['サカナ', '魚'], emoji: '🐟', tip: '最初の「さ」で歯の隙間から息を出し、はっきり発音します。', mastered: false, attempts: 0, lastHeard: null, feedbackNote: null, status: 'idle' },
+                            { id: 'ja-s2', word: 'すいか', reading: 'suika', en: 'watermelon', aliases: ['スイカ', '西瓜'], emoji: '🍉', tip: '「す」は唇を丸めず横に引いて発音します。', mastered: false, attempts: 0, lastHeard: null, feedbackNote: null, status: 'idle' },
+                            { id: 'ja-s3', word: 'しまうま', reading: 'shimauma', en: 'zebra', aliases: ['シマウマ', '縞馬'], emoji: '🦓', tip: '「し」は舌の中央を少し上げて柔らかく発音します。', mastered: false, attempts: 0, lastHeard: null, feedbackNote: null, status: 'idle' },
+                            { id: 'ja-s4', word: 'ぞう', reading: 'zō', en: 'elephant', aliases: ['ゾウ', '象'], emoji: '🐘', tip: '有声音の「ぞ」をしっかり響かせ、長音「う」を2拍分伸ばします。', mastered: false, attempts: 0, lastHeard: null, feedbackNote: null, status: 'idle' },
+                            { id: 'ja-s5', word: 'すし', reading: 'sushi', en: 'sushi', aliases: ['スシ', '寿司', '鮨'], emoji: '🍣', tip: '「す (su)」と「し (shi)」の2つの摩擦音をはっきり区別しましょう。', mastered: false, attempts: 0, lastHeard: null, feedbackNote: null, status: 'idle' },
+                            { id: 'ja-s6', word: 'しんかんせん', reading: 'shinkansen', en: 'bullet train', aliases: ['シンカンセン', '新幹線'], emoji: '🚅', tip: '「し・ん・か・ん・せ・ん」の6拍を一定のテンポで発音します。', mastered: false, attempts: 0, lastHeard: null, feedbackNote: null, status: 'idle' }
                         ]
                     },
                     {
@@ -712,7 +728,11 @@
                     modalTip: 'Совет по артикуляции',
                     modalCancel: 'Отмена',
                     modalSubmit: 'Добавить на доску',
-                    defaultCustomTip: 'Прослушайте образец и произнесите слово чётко по слогам.'
+                    defaultCustomTip: 'Прослушайте образец и произнесите слово чётко по слогам.',
+                    micDenied: 'Доступ к микрофону запрещён. Разрешите микрофон или включите ручную оценку логопеда.',
+                    noSpeech: 'Речь не распознана — нажмите «Произнести» и скажите слово громче.',
+                    unsupportedSpeech: 'Распознавание речи не поддерживается в этом браузере. Используйте Chrome/Edge или ручную оценку.',
+                    retryHint: 'Попробуйте ещё раз, обращая внимание на подсказку по артикуляции.'
                 },
                 curriculum: [
                     {
@@ -754,9 +774,9 @@
         // ==========================================
         // 2. APPLICATION STATE
         // ==========================================
-        const apiKey = ""; // Provided automatically by runtime when available
-        let activeLangCode = 'en';
-        let activeCategoryId = LANGUAGES.en.curriculum[0].id;
+        const apiKey = ""; // Leave empty for standalone static hosting (GitHub Pages / Netlify); browser SpeechRecognition handles voice checks offline/natively
+        let activeLangCode = 'yue';
+        let activeCategoryId = LANGUAGES.yue.curriculum[0].id;
         let activeListeningWordId = null;
         let browserRecognition = null;
         let mediaRecorder = null;
@@ -770,10 +790,6 @@
         const ttsAudioCache = new Map();
 
         window.addEventListener('DOMContentLoaded', () => {
-            if ('speechSynthesis' in window) {
-                window.speechSynthesis.getVoices();
-                window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
-            }
             applyLocaleUI();
             renderCategoryTabs();
             renderBoard();
@@ -781,7 +797,7 @@
         });
 
         function getActiveLang() {
-            return LANGUAGES[activeLangCode] || LANGUAGES.en;
+            return LANGUAGES[activeLangCode] || LANGUAGES.yue;
         }
 
         function getActiveCategory() {
@@ -802,6 +818,7 @@
             stopActiveCapture();
             activeLangCode = langCode;
             activeCategoryId = LANGUAGES[langCode].curriculum[0].id;
+            document.documentElement.lang = LANGUAGES[langCode].bcp47;
             applyLocaleUI();
             renderCategoryTabs();
             renderBoard();
@@ -840,7 +857,7 @@
         }
 
         // ==========================================
-        // 3. SOUND EFFECTS (TONE.JS) & ILLUSTRATIONS
+        // 3. SOUND EFFECTS & ILLUSTRATIONS
         // ==========================================
         function getWordPictureHtml(w) {
             const label = (w.en || w.word || '').toLowerCase();
@@ -850,16 +867,16 @@
             let bgGradient = 'from-indigo-100 via-sky-50 to-emerald-50';
             let ringColor = 'border-indigo-200/70';
 
-            if (/(sun|lion|lemon|cheese|banana|pumpkin|tiger|carrot|chili|star)/.test(key)) {
+            if (/(sun|lion|lemon|cheese|banana|pumpkin|tiger|carrot|chili|太陽|獅子|檸檬|辣椒|星星)/.test(key)) {
                 bgGradient = 'from-amber-100 via-yellow-50 to-orange-100';
                 ringColor = 'border-amber-200/80';
-            } else if (/(rocket|rainbow|sky|blue|fish|water|milk|moon|train|bubble)/.test(key)) {
+            } else if (/(rocket|rainbow|sky|blue|fish|water|milk|moon|train|泡泡|藍色|牛奶|哥哥)/.test(key)) {
                 bgGradient = 'from-sky-100 via-blue-50 to-indigo-100';
                 ringColor = 'border-sky-200/80';
-            } else if (/(strawberry|rabbit|apple|cola|balloon|robot|mushroom|cake|love)/.test(key)) {
+            } else if (/(strawberry|rabbit|apple|cola|balloon|robot|mushroom|蛋糕|蘋果|車車|曲奇|我愛你)/.test(key)) {
                 bgGradient = 'from-rose-100 via-pink-50 to-amber-50';
                 ringColor = 'border-rose-200/80';
-            } else if (/(snake|turtle|watermelon|zebra|squirrel|horse|cow|camel|crocodile)/.test(key)) {
+            } else if (/(snake|turtle|watermelon|zebra|squirrel|horse|cow|camel|烏龜|西瓜|鱷魚|長裙)/.test(key)) {
                 bgGradient = 'from-emerald-100 via-teal-50 to-lime-50';
                 ringColor = 'border-emerald-200/80';
             }
@@ -872,6 +889,7 @@
                 tiger: `<svg viewBox="0 0 120 120" class="w-24 h-24 drop-shadow-xs"><circle cx="32" cy="36" r="12" fill="#f97316"/><circle cx="88" cy="36" r="12" fill="#f97316"/><circle cx="60" cy="64" r="34" fill="#fb923c"/><path d="M60 30 V42 M46 34 L50 43 M74 34 L70 43 M28 60 H38 M82 60 H92 M30 70 H40 M80 70 H90" stroke="#1e293b" stroke-width="3.5" stroke-linecap="round"/><ellipse cx="60" cy="76" rx="16" ry="12" fill="#ffedd5"/><circle cx="48" cy="58" r="4" fill="#1e293b"/><circle cx="72" cy="58" r="4" fill="#1e293b"/><polygon points="55,70 65,70 60,76" fill="#be123c"/><path d="M52 81 Q60 87 68 81" fill="none" stroke="#1e293b" stroke-width="2.5" stroke-linecap="round"/></svg>`,
                 strawberry: `<svg viewBox="0 0 120 120" class="w-24 h-24 drop-shadow-xs"><path d="M34 44 C34 28 86 28 86 44 C86 74 66 98 60 102 C54 98 34 74 34 44 Z" fill="#f43f5e"/><path d="M40 36 L52 44 L60 32 L68 44 L80 36 L74 28 L46 28 Z" fill="#22c55e"/><path d="M60 28 V18" stroke="#15803d" stroke-width="4" stroke-linecap="round"/><circle cx="48" cy="54" r="2" fill="#fef08a"/><circle cx="60" cy="52" r="2" fill="#fef08a"/><circle cx="72" cy="54" r="2" fill="#fef08a"/><circle cx="52" cy="68" r="2" fill="#fef08a"/><circle cx="68" cy="68" r="2" fill="#fef08a"/><circle cx="60" cy="82" r="2" fill="#fef08a"/></svg>`,
                 sun: `<svg viewBox="0 0 120 120" class="w-24 h-24 drop-shadow-xs"><g stroke="#f59e0b" stroke-width="5" stroke-linecap="round"><line x1="60" y1="12" x2="60" y2="24"/><line x1="60" y1="96" x2="60" y2="108"/><line x1="12" y1="60" x2="24" y2="60"/><line x1="96" y1="60" x2="108" y2="60"/><line x1="26" y1="26" x2="35" y2="35"/><line x1="85" y1="85" x2="94" y2="94"/><line x1="94" y1="26" x2="85" y2="35"/><line x1="35" y1="85" x2="26" y2="94"/></g><circle cx="60" cy="60" r="26" fill="#facc15" stroke="#f59e0b" stroke-width="3"/><circle cx="51" cy="56" r="3" fill="#78350f"/><circle cx="69" cy="56" r="3" fill="#78350f"/><path d="M52 67 Q60 74 68 67" fill="none" stroke="#78350f" stroke-width="2.5" stroke-linecap="round"/></svg>`,
+                太陽: `<svg viewBox="0 0 120 120" class="w-24 h-24 drop-shadow-xs"><g stroke="#f59e0b" stroke-width="5" stroke-linecap="round"><line x1="60" y1="12" x2="60" y2="24"/><line x1="60" y1="96" x2="60" y2="108"/><line x1="12" y1="60" x2="24" y2="60"/><line x1="96" y1="60" x2="108" y2="60"/><line x1="26" y1="26" x2="35" y2="35"/><line x1="85" y1="85" x2="94" y2="94"/><line x1="94" y1="26" x2="85" y2="35"/><line x1="35" y1="85" x2="26" y2="94"/></g><circle cx="60" cy="60" r="26" fill="#facc15" stroke="#f59e0b" stroke-width="3"/><circle cx="51" cy="56" r="3" fill="#78350f"/><circle cx="69" cy="56" r="3" fill="#78350f"/><path d="M52 67 Q60 74 68 67" fill="none" stroke="#78350f" stroke-width="2.5" stroke-linecap="round"/></svg>`,
                 snake: `<svg viewBox="0 0 120 120" class="w-24 h-24 drop-shadow-xs"><path d="M28 88 C28 72 88 78 88 62 C88 46 36 52 36 36 C36 24 56 22 72 28" fill="none" stroke="#22c55e" stroke-width="12" stroke-linecap="round"/><circle cx="76" cy="29" r="10" fill="#16a34a"/><circle cx="78" cy="26" r="2.5" fill="#ffffff"/><circle cx="78" cy="26" r="1.2" fill="#0f172a"/><path d="M86 31 L96 28 M86 31 L95 35" stroke="#ef4444" stroke-width="2" stroke-linecap="round"/></svg>`,
                 zebra: `<svg viewBox="0 0 120 120" class="w-24 h-24 drop-shadow-xs"><ellipse cx="38" cy="34" rx="8" ry="16" fill="#f8fafc" stroke="#334155" stroke-width="3"/><ellipse cx="82" cy="34" rx="8" ry="16" fill="#f8fafc" stroke="#334155" stroke-width="3"/><rect x="36" y="38" width="48" height="58" rx="22" fill="#ffffff" stroke="#334155" stroke-width="3"/><path d="M37 52 H50 M70 52 H83 M37 64 H48 M72 64 H83" stroke="#1e293b" stroke-width="4" stroke-linecap="round"/><ellipse cx="60" cy="80" rx="18" ry="14" fill="#cbd5e1"/><circle cx="49" cy="56" r="3.5" fill="#0f172a"/><circle cx="71" cy="56" r="3.5" fill="#0f172a"/><circle cx="53" cy="79" r="2.5" fill="#334155"/><circle cx="67" cy="79" r="2.5" fill="#334155"/></svg>`,
                 bicycle: `<svg viewBox="0 0 120 120" class="w-24 h-24 drop-shadow-xs"><circle cx="32" cy="78" r="18" fill="none" stroke="#334155" stroke-width="4"/><circle cx="88" cy="78" r="18" fill="none" stroke="#334155" stroke-width="4"/><path d="M32 78 L54 52 H78 L88 78 M54 52 L60 78 H32 M78 52 L60 78" fill="none" stroke="#3b82f6" stroke-width="4" stroke-linejoin="round"/><path d="M46 46 H58" stroke="#1e293b" stroke-width="4" stroke-linecap="round"/><path d="M74 42 H84 L78 52" fill="none" stroke="#1e293b" stroke-width="4" stroke-linecap="round"/></svg>`,
@@ -880,7 +898,9 @@
                 thumb: `<svg viewBox="0 0 120 120" class="w-24 h-24 drop-shadow-xs"><path d="M46 58 L54 28 C56 22 64 23 64 30 V50 H84 C90 50 93 56 91 61 L84 86 C82 91 77 94 71 94 H46 Z" fill="#fde68a" stroke="#d97706" stroke-width="3" stroke-linejoin="round"/><rect x="26" y="54" width="20" height="40" rx="5" fill="#3b82f6"/></svg>`,
                 feather: `<svg viewBox="0 0 120 120" class="w-24 h-24 drop-shadow-xs"><path d="M32 92 C44 54 66 28 94 22 C92 50 68 74 32 92 Z" fill="#38bdf8" stroke="#0284c7" stroke-width="2.5"/><path d="M24 100 C46 76 68 50 94 22" fill="none" stroke="#f8fafc" stroke-width="3" stroke-linecap="round"/></svg>`,
                 lion: `<svg viewBox="0 0 120 120" class="w-24 h-24 drop-shadow-xs"><circle cx="60" cy="62" r="38" fill="#d97706"/><circle cx="60" cy="64" r="26" fill="#fbbf24"/><circle cx="50" cy="58" r="3.5" fill="#1e293b"/><circle cx="70" cy="58" r="3.5" fill="#1e293b"/><polygon points="55,68 65,68 60,74" fill="#78350f"/><path d="M52 78 Q60 84 68 78" fill="none" stroke="#78350f" stroke-width="2.5" stroke-linecap="round"/></svg>`,
+                獅子: `<svg viewBox="0 0 120 120" class="w-24 h-24 drop-shadow-xs"><circle cx="60" cy="62" r="38" fill="#d97706"/><circle cx="60" cy="64" r="26" fill="#fbbf24"/><circle cx="50" cy="58" r="3.5" fill="#1e293b"/><circle cx="70" cy="58" r="3.5" fill="#1e293b"/><polygon points="55,68 65,68 60,74" fill="#78350f"/><path d="M52 78 Q60 84 68 78" fill="none" stroke="#78350f" stroke-width="2.5" stroke-linecap="round"/></svg>`,
                 lemon: `<svg viewBox="0 0 120 120" class="w-24 h-24 drop-shadow-xs"><ellipse cx="60" cy="62" rx="36" ry="26" transform="rotate(-20 60 62)" fill="#facc15" stroke="#eab308" stroke-width="3"/><circle cx="26" cy="74" r="5" fill="#facc15"/><circle cx="94" cy="50" r="5" fill="#facc15"/><path d="M72 36 C78 24 90 24 88 34 C82 38 76 38 72 36 Z" fill="#22c55e"/></svg>`,
+                檸檬: `<svg viewBox="0 0 120 120" class="w-24 h-24 drop-shadow-xs"><ellipse cx="60" cy="62" rx="36" ry="26" transform="rotate(-20 60 62)" fill="#facc15" stroke="#eab308" stroke-width="3"/><circle cx="26" cy="74" r="5" fill="#facc15"/><circle cx="94" cy="50" r="5" fill="#facc15"/><path d="M72 36 C78 24 90 24 88 34 C82 38 76 38 72 36 Z" fill="#22c55e"/></svg>`,
                 earth: `<svg viewBox="0 0 120 120" class="w-24 h-24 drop-shadow-xs"><circle cx="60" cy="60" r="36" fill="#38bdf8" stroke="#0284c7" stroke-width="3"/><path d="M38 42 C48 36 58 44 54 56 C50 66 36 64 34 54 Z" fill="#22c55e"/><path d="M68 48 C78 44 88 54 84 68 C80 78 66 82 62 72 C58 62 62 52 68 48 Z" fill="#22c55e"/></svg>`,
                 balloon: `<svg viewBox="0 0 120 120" class="w-24 h-24 drop-shadow-xs"><path d="M60 82 C60 94 52 98 60 108" fill="none" stroke="#64748b" stroke-width="2.5" stroke-linecap="round"/><ellipse cx="60" cy="48" rx="26" ry="32" fill="#f43f5e"/><polygon points="55,80 65,80 60,85" fill="#e11d48"/><ellipse cx="50" cy="36" rx="5" ry="10" transform="rotate(-20 50 36)" fill="#fda4af" opacity="0.7"/></svg>`,
                 shell: `<svg viewBox="0 0 120 120" class="w-24 h-24 drop-shadow-xs"><path d="M24 72 C24 38 96 38 96 72 C96 86 76 94 60 94 C44 94 24 86 24 72 Z" fill="#fbcfe8" stroke="#ec4899" stroke-width="3"/><path d="M60 94 L42 46 M60 94 L60 42 M60 94 L78 46" stroke="#f472b6" stroke-width="2.5" stroke-linecap="round"/></svg>`,
@@ -942,7 +962,7 @@
         }
 
         // ==========================================
-        // 4. AUDIO PLAYBACK (GEMINI TTS + BROWSER FALLBACK)
+        // 4. AUDIO PLAYBACK (BROWSER TTS + OPTIONAL GEMINI TTS)
         // ==========================================
         function speakWithBrowserFallback(word, rate = 0.9) {
             if (!('speechSynthesis' in window)) {
@@ -955,18 +975,12 @@
             utter.lang = targetLang;
             utter.rate = rate;
 
-            // Explicitly prefer a Cantonese (zh-HK / yue) voice when practicing Cantonese
-            if (activeLangCode === 'yue' && typeof window.speechSynthesis.getVoices === 'function') {
-                const voices = window.speechSynthesis.getVoices();
-                const hkVoice = voices.find(v =>
-                    v.lang.toLowerCase() === 'zh-hk' ||
-                    v.lang.toLowerCase().includes('yue') ||
-                    /cantonese|hong\s*kong|sin-ji|hiu\s*gaai|wan\s*lung/i.test(v.name)
-                );
-                if (hkVoice) {
-                    utter.voice = hkVoice;
-                    utter.lang = hkVoice.lang;
-                }
+            const voices = window.speechSynthesis.getVoices();
+            if (voices && voices.length > 0) {
+                const exactVoice = voices.find(v => v.lang.toLowerCase() === targetLang.toLowerCase());
+                const prefixVoice = voices.find(v => v.lang.toLowerCase().startsWith(targetLang.split('-')[0].toLowerCase()));
+                if (exactVoice) utter.voice = exactVoice;
+                else if (prefixVoice) utter.voice = prefixVoice;
             }
 
             window.speechSynthesis.speak(utter);
@@ -1024,6 +1038,12 @@
                 currentAudioEl = null;
             }
 
+            // If no API key is configured, use native browser speechSynthesis directly without network error
+            if (!apiKey) {
+                speakWithBrowserFallback(wordObj.word, rate * 0.9);
+                return;
+            }
+
             const cacheKey = `${activeLangCode}:${wordObj.word}`;
             if (ttsAudioCache.has(cacheKey)) {
                 const audio = new Audio(ttsAudioCache.get(cacheKey));
@@ -1035,13 +1055,9 @@
 
             try {
                 const langCfg = getActiveLang();
-                const ttsPrompt = activeLangCode === 'yue'
-                    ? `Please pronounce this Hong Kong Cantonese word clearly and naturally with accurate Cantonese tones${wordObj.reading ? ` (${wordObj.reading})` : ''}: ${wordObj.word}`
-                    : `Pronounce this ${langCfg.geminiLangName} word clearly and naturally: ${wordObj.word}`;
-
                 const payload = {
                     contents: [{
-                        parts: [{ text: ttsPrompt }]
+                        parts: [{ text: `Pronounce this ${langCfg.geminiLangName} word clearly and naturally: ${wordObj.word}` }]
                     }],
                     generationConfig: {
                         responseModalities: ["AUDIO"],
@@ -1087,7 +1103,7 @@
         }
 
         // ==========================================
-        // 5. SPEECH RECOGNITION + GEMINI AUDIO CHECK
+        // 5. NATIVE BROWSER SPEECH RECOGNITION (ZH-HK / EN / ZH / JA / RU)
         // ==========================================
         function normalizeText(str) {
             if (!str) return '';
@@ -1098,11 +1114,15 @@
                 .trim();
         }
 
-        function evaluateSpokenMatch(spokenText, targetWord) {
+        function evaluateSpokenMatch(spokenText, wordObj) {
             const spokenNorm = normalizeText(spokenText);
-            const targetNorm = normalizeText(targetWord);
-            if (!spokenNorm || !targetNorm) return false;
-            return (
+            if (!spokenNorm) return false;
+
+            const targets = [wordObj.word, ...(wordObj.aliases || [])]
+                .map(normalizeText)
+                .filter(Boolean);
+
+            return targets.some(targetNorm =>
                 spokenNorm === targetNorm ||
                 spokenNorm.includes(targetNorm) ||
                 (spokenNorm.length >= 2 && targetNorm.includes(spokenNorm) && spokenNorm.length >= targetNorm.length - 1)
@@ -1131,6 +1151,7 @@
         function toggleSpeechPractice(wordId) {
             const wordObj = findWordById(wordId);
             if (!wordObj) return;
+            const ui = getActiveLang().ui;
 
             if (activeListeningWordId === wordId) {
                 if (mediaRecorder && mediaRecorder.state === 'recording') {
@@ -1150,19 +1171,27 @@
 
             const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
 
-            if (SpeechRecognition && activeLangCode === 'en') {
+            // Prioritize native browser SpeechRecognition for ALL languages (including zh-HK Cantonese)
+            // so it works instantaneously on static hosting (GitHub Pages / Netlify) with zero API key needed
+            if (SpeechRecognition) {
                 startBrowserSpeechRecognition(wordObj, SpeechRecognition);
+            } else if (apiKey) {
+                startGeminiAudioRecording(wordObj, null);
             } else {
-                startGeminiAudioRecording(wordObj, SpeechRecognition);
+                activeListeningWordId = null;
+                wordObj.status = 'idle';
+                renderBoard();
+                showToast(ui.unsupportedSpeech, 'info');
             }
         }
 
         function startBrowserSpeechRecognition(wordObj, SpeechRecognition) {
+            const ui = getActiveLang().ui;
             const recognition = new SpeechRecognition();
             browserRecognition = recognition;
             recognition.lang = getActiveLang().bcp47;
             recognition.interimResults = false;
-            recognition.maxAlternatives = 3;
+            recognition.maxAlternatives = 5;
 
             let gotResult = false;
 
@@ -1173,7 +1202,7 @@
                     alternatives.push(event.results[0][i].transcript.trim());
                 }
                 const bestTranscript = alternatives[0] || '';
-                const matched = alternatives.some(alt => evaluateSpokenMatch(alt, wordObj.word));
+                const matched = alternatives.some(alt => evaluateSpokenMatch(alt, wordObj));
 
                 activeListeningWordId = null;
                 browserRecognition = null;
@@ -1181,7 +1210,7 @@
                 if (matched) {
                     handleCorrectPronunciation(wordObj, bestTranscript);
                 } else {
-                    handleIncorrectPronunciation(wordObj, bestTranscript, null);
+                    handleIncorrectPronunciation(wordObj, bestTranscript, wordObj.tip || ui.retryHint);
                 }
             };
 
@@ -1191,9 +1220,11 @@
                 wordObj.status = 'idle';
                 renderBoard();
                 if (event.error === 'not-allowed') {
-                    showToast('Microphone permission denied. You can also use SLP Manual Mode.', 'error');
+                    showToast(ui.micDenied, 'error');
                 } else if (event.error === 'no-speech') {
-                    showToast('No speech detected — tap Speak and say the word clearly.', 'info');
+                    showToast(ui.noSpeech, 'info');
+                } else if (event.error !== 'aborted') {
+                    showToast(`${ui.unsupportedSpeech} (${event.error})`, 'info');
                 }
             };
 
@@ -1212,10 +1243,12 @@
                 activeListeningWordId = null;
                 wordObj.status = 'idle';
                 renderBoard();
+                showToast(ui.unsupportedSpeech, 'info');
             }
         }
 
         async function startGeminiAudioRecording(wordObj, SpeechRecognitionFallback) {
+            const ui = getActiveLang().ui;
             try {
                 const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
                 activeMicStream = stream;
@@ -1256,7 +1289,7 @@
                 } else {
                     wordObj.status = 'idle';
                     renderBoard();
-                    showToast('Microphone unavailable. Enable SLP Manual Mode in the header to score manually.', 'info');
+                    showToast(ui.micDenied, 'info');
                 }
             }
         }
@@ -1277,17 +1310,10 @@
             try {
                 const base64Audio = await blobToBase64(audioBlob);
                 const langCfg = getActiveLang();
-
-                const prompt = activeLangCode === 'yue'
-                    ? `You are a supportive Hong Kong speech-language pathologist (言語治療師) evaluating a student's Hong Kong Cantonese pronunciation of the target word "${wordObj.word}" (Jyutping: ${wordObj.reading}).
-Listen carefully to the audio:
-1. Transcribe what the student actually said in Traditional Chinese / Hong Kong Cantonese (including approximate Jyutping if mispronounced).
-2. Decide if they pronounced "${wordObj.word}" accurately and clearly (true/false). Pay special attention to common Cantonese articulation errors such as velar fronting (g/k -> d/t, e.g. 哥哥 -> 多多), unaspirated/aspirated confusion (p/t/k/c vs b/d/g/z), and Hong Kong lazy sounds (懶音: n/l confusion or dropping initial ng-). If misarticulated, mark isCorrect as false.
-3. Provide a brief, encouraging 1-sentence coaching tip in natural Hong Kong Cantonese (Traditional Chinese) if incorrect.`
-                    : `You are a supportive speech-language pathologist evaluating a student's pronunciation of the ${langCfg.geminiLangName} target word "${wordObj.word}" (${wordObj.reading}).
+                const prompt = `You are a supportive speech-language pathologist evaluating a student's pronunciation of the ${langCfg.geminiLangName} target word "${wordObj.word}" (${wordObj.reading}).
 Listen carefully to the audio:
 1. Transcribe what the student actually said in ${langCfg.geminiLangName}.
-2. Decide if they pronounced "${wordObj.word}" accurately and clearly (true/false). If they substituted a common misarticulated sound (e.g., wabbit for rabbit, fumb for thumb, s/sh or l/r confusion), mark isCorrect as false.
+2. Decide if they pronounced "${wordObj.word}" accurately and clearly (true/false).
 3. Provide a brief, encouraging 1-sentence coaching tip in ${langCfg.geminiLangName} if incorrect.`;
 
                 const payload = {
@@ -1328,7 +1354,7 @@ Listen carefully to the audio:
                 const text = result?.candidates?.[0]?.content?.parts?.[0]?.text;
                 const parsed = JSON.parse(text);
 
-                const matched = parsed.isCorrect || evaluateSpokenMatch(parsed.heard, wordObj.word);
+                const matched = parsed.isCorrect || evaluateSpokenMatch(parsed.heard, wordObj);
                 if (matched) {
                     handleCorrectPronunciation(wordObj, parsed.heard || wordObj.word);
                 } else {
@@ -1337,7 +1363,7 @@ Listen carefully to the audio:
             } catch (err) {
                 wordObj.status = 'idle';
                 renderBoard();
-                showToast('Voice check could not connect — use SLP Manual Mode or retry.', 'info');
+                showToast(getActiveLang().ui.unsupportedSpeech, 'info');
             }
         }
 
@@ -1526,7 +1552,6 @@ Listen carefully to the audio:
 
                 return `
                     <article id="card-${w.id}" class="rounded-3xl border-2 ${cardBorder} p-5 shadow-xs hover:shadow-md transition-all flex flex-col justify-between gap-4 animate-card-pop">
-                        <!-- Card Header: Picture Above the Word + Target Word + Phonetics -->
                         <div>
                             ${getWordPictureHtml(w)}
 
@@ -1558,7 +1583,6 @@ Listen carefully to the audio:
                             ` : ''}
                         </div>
 
-                        <!-- Feedback Status Box -->
                         <div class="min-h-[44px] flex items-center">
                             ${isRetry ? `
                                 <div class="w-full rounded-xl bg-amber-100/80 border border-amber-200 px-3 py-2 text-xs text-amber-950">
@@ -1576,7 +1600,6 @@ Listen carefully to the audio:
                             `}
                         </div>
 
-                        <!-- Action Buttons: Listen, Slow, Speak -->
                         <div class="grid grid-cols-12 gap-2 pt-1">
                             <button
                                 onclick="playWordAudio('${w.id}', 1.0)"
@@ -1609,7 +1632,6 @@ Listen carefully to the audio:
                             </button>
                         </div>
 
-                        <!-- SLP / Teacher Manual Scoring Row -->
                         ${teacherMode ? `
                             <div class="pt-2.5 border-t border-slate-100 flex items-center justify-between gap-2">
                                 <span class="text-[11px] font-semibold text-slate-500">${escapeHtml(ui.slpLabel)}</span>
@@ -1746,6 +1768,7 @@ Listen carefully to the audio:
                 word,
                 reading,
                 en,
+                aliases: [],
                 emoji,
                 tip,
                 mastered: false,
@@ -1768,14 +1791,14 @@ Listen carefully to the audio:
             const colors = type === 'error'
                 ? 'bg-rose-900 text-white'
                 : 'bg-slate-900 text-white';
-            toast.className = `${colors} text-xs sm:text-sm font-medium px-4 py-2.5 rounded-full shadow-lg animate-card-pop`;
+            toast.className = `${colors} text-xs sm:text-sm font-medium px-4 py-2.5 rounded-full shadow-lg animate-card-pop max-w-md text-center`;
             toast.textContent = message;
             container.appendChild(toast);
             setTimeout(() => {
                 toast.style.opacity = '0';
                 toast.style.transition = 'opacity 0.25s ease';
                 setTimeout(() => toast.remove(), 260);
-            }, 3400);
+            }, 4000);
         }
 
         function escapeHtml(str) {
